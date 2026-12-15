@@ -478,6 +478,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div id="aviso" role="alert"></div>
   <div id="explorador" hidden>
     <div class="top"><h2>Mis guías finalizadas</h2><span class="estado" id="total"></span></div>
+    <details class="caja" id="copias" style="margin-bottom:18px">
+      <summary style="cursor:pointer;font-weight:700;color:#005b48">Copias de seguridad</summary>
+      <p style="line-height:1.5;margin-top:12px">Guarda todo el historial de la V2, incluso las guías ocultas por los filtros, el trabajo en curso y sus borradores. El archivo JSON no está cifrado. Guárdalo en un lugar privado e importa solo copias de confianza.</p>
+      <div class="acciones">
+        <button class="primario" id="exportar">Descargar copia de seguridad</button>
+        <button id="importar">Restaurar desde archivo</button>
+        <input type="file" id="archivoCopia" accept=".json,application/json" hidden>
+      </div>
+      <p id="estadoCopia" style="margin-top:12px;line-height:1.5" role="status"></p>
+    </details>
+    <dialog id="vistaCopia" aria-labelledby="tituloCopia">
+      <h2 id="tituloCopia">Revisar copia de seguridad</h2>
+      <p id="resumenCopia" style="white-space:pre-line"></p>
+      <p>Se añadirán únicamente registros nuevos. Se conservarán las guías locales con el mismo identificador.</p>
+      <div class="acciones"><button id="cancelarCopia" autofocus>Cancelar</button><button id="aplicarCopia" class="primario">Confirmar restauración</button></div>
+    </dialog>
     <section class="filtros caja" aria-label="Filtros de guías">
       <label>Buscar asignatura<input type="search" id="buscar" placeholder="Código o nombre de asignatura"></label>
       <label>Unidad académica<select id="unidad"></select></label>
@@ -514,6 +530,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script src="database.js"></script>
 <script src="storage.js"></script>
 <script src="migration.js"></script>
+<script src="backup.js"></script>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
@@ -687,6 +704,64 @@ async function iniciar(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 window.addEventListener('focus',()=>{if(!enCurso&&!el('explorador').hidden&&!el('retiro').open)cargar().catch(e=>el('aviso').textContent=e.message);});
+let planCopia=null;
+function informarCopia(texto,error=false){
+  el('estadoCopia').textContent=texto;
+  el('estadoCopia').style.color=error?'#94271a':'#005b48';
+}
+async function procesarCopia(fn){
+  if(enCurso)return;
+  enCurso=true;
+  el('explorador').inert=true;
+  try{await fn();}
+  catch(e){informarCopia(e.name==='QuotaExceededError'?'Espacio insuficiente. No se restauró ningún registro.':e.message,true);}
+  finally{el('explorador').inert=false;enCurso=false;}
+}
+el('exportar').onclick=()=>procesarCopia(async()=>{
+  informarCopia('Preparando la copia…');
+  const texto=await GuiaBackup.exportar();
+  const enlace=document.createElement('a');
+  enlace.download='Guia-Docente-UNPHU-V2-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  enlace.href=URL.createObjectURL(new Blob([texto],{type:'application/json'}));
+  document.body.append(enlace);enlace.click();enlace.remove();
+  setTimeout(()=>URL.revokeObjectURL(enlace.href),60000);
+  informarCopia('Descarga solicitada. Verifica que el archivo esté en Descargas. No lo subas a GitHub.');
+});
+el('importar').onclick=()=>el('archivoCopia').click();
+el('archivoCopia').onchange=()=>procesarCopia(async()=>{
+  const archivo=el('archivoCopia').files[0];el('archivoCopia').value='';
+  if(!archivo)return;
+  planCopia=null;
+  informarCopia('Verificando el archivo…');
+  const plan=await GuiaBackup.preparar(await archivo.text());
+  const r=plan.resumen;
+  el('resumenCopia').textContent=[
+    'Creada el '+formatearFecha(plan.creado),
+    'Guías nuevas: '+r.nuevas,
+    'Guías idénticas: '+r.iguales,
+    'Versiones distintas omitidas: '+r.conflictos.length,
+    ...(r.conflictos.length?[r.conflictos.slice(0,8).join(', ')+(r.conflictos.length>8?'…':'')]:[]),
+    'Preferencias nuevas: '+r.extras,'',r.estado
+  ].join('\n');
+  planCopia=plan;
+  el('aplicarCopia').disabled=!r.registros;
+  el('cancelarCopia').textContent=r.registros?'Cancelar':'Cerrar';
+  informarCopia(r.registros?'Copia verificada. Revisa los datos antes de confirmar.':'No hay registros nuevos compatibles para añadir.');
+  el('vistaCopia').showModal();
+});
+el('cancelarCopia').onclick=()=>el('vistaCopia').close();
+el('vistaCopia').onclose=()=>{planCopia=null;};
+el('aplicarCopia').onclick=()=>procesarCopia(async()=>{
+  if(!planCopia)return;
+  const plan=planCopia;el('vistaCopia').close();
+  informarCopia('Restaurando la copia…');
+  const r=await plan.confirmar();
+  el('limpiar').click();
+  try{await cargar();}
+  catch{informarCopia('Restauración completada. Recarga la página para actualizar el listado.',true);return;}
+  informarCopia('Restauración completada. Guías añadidas: '+r.nuevas+'. Idénticas omitidas: '+r.iguales+'. Versiones locales conservadas ante conflictos: '+r.conflictos.length+'.');
+});
+
 iniciar();
     function formatearFecha(fecha){
 
