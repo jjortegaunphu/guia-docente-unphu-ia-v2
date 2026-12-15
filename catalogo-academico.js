@@ -47,7 +47,10 @@
     }
   }
   for (const [nombre, prefijos] of Object.entries(departamentos)) {
-    for (const prefijo of prefijos) registrar('Departamento', nombre, prefijo);
+    for (const prefijo of prefijos) {
+      const programa = prefijo === 'MAT' ? 'Matemática' : prefijo === 'FIL' ? 'Filosofía' : prefijo === 'LET' ? 'Letras' : nombre;
+      registrar('Departamento', nombre, prefijo, programa);
+    }
   }
   const catalogo = Object.freeze([...porPrefijo.values()]);
   const pendiente = 'Pendientes de clasificación';
