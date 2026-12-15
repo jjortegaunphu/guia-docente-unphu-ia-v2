@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Guía Docente UNPHU Curricular · V2</title>
+
+  <style>
+    :root {
+      --verde-unphu: #006b54;
+      --verde-oscuro: #004c3f;
+      --verde-claro: #e9f4f1;
+      --blanco: #ffffff;
+      --gris-fondo: #f5f7f7;
+      --gris-texto: #4b5563;
+      --texto: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--gris-fondo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    /* ENCABEZADO */
+    header {
+      background: linear-gradient(
+        135deg,
+        var(--verde-oscuro),
+        var(--verde-unphu)
+      );
+      color: var(--blanco);
+      padding: 20px 8%;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .logo-unphu {
+      width: 190px;
+      height: auto;
+      background: var(--blanco);
+      padding: 8px 10px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-text {
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      padding-left: 24px;
+    }
+
+    header h1 {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    /* CONTENIDO PRINCIPAL */
+    main {
+      max-width: 1250px;
+      margin: auto;
+      padding: 70px 25px;
+    }
+
+    .intro {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 50px;
+    }
+
+    .intro h2 {
+      color: var(--verde-oscuro);
+      font-size: 30px;
+      margin-bottom: 16px;
+    }
+
+    .intro p {
+      color: var(--gris-texto);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    /* TARJETAS */
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+       gap: 24px;
+    }
+
+    .card {
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 36px;
+      border: 1px solid #e1e7e5;
+      box-shadow: 0 8px 24px rgba(0, 76, 63, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 76, 63, 0.14);
+    }
+
+    .card-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--verde-claro);
+      color: var(--verde-unphu);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      margin-bottom: 22px;
+    }
+
+    .card h3 {
+      color: var(--verde-oscuro);
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card p {
+      color: var(--gris-texto);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .button {
+      display: inline-block;
+      background: var(--verde-unphu);
+      color: var(--blanco);
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background 0.2s ease;
+    }
+
+    .button:hover {
+      background: var(--verde-oscuro);
+    }
+
+    /* PIE */
+  footer {
+    text-align: center;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 10px 20px 30px;
+  }
+
+    /* ADAPTACIÓN A CELULARES */
+    @media (max-width: 750px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .header-main {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .header-text {
+        border-left: none;
+        padding-left: 0;
+      }
+
+      .logo-unphu {
+        width: 165px;
+      }
+
+      header h1 {
+        font-size: 25px;
+      }
+
+      .intro h2 {
+        font-size: 25px;
+      }
+
+      main {
+        padding-top: 45px;
+      }
+    }
+  main a[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+    .avisoV2 { text-align:center; color:var(--verde-oscuro); margin:1rem auto; font-size:.94rem; line-height:1.5 }
+    #reintentarV2 { cursor:pointer; color:inherit; background:white; border:1px solid; border-radius:6px; padding:.4rem .8rem }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="header-content">
+
+      <div class="header-main">
+
+        <img
+          src="logo-unphu.png"
+          alt="Universidad Nacional Pedro Henríquez Ureña"
+          class="logo-unphu"
+        >
+
+        <div class="header-text">
+          <h1>Guía Docente UNPHU | DDCP </h1>
+
+          <p>
+            Asistente inteligente para la elaboración de guías docentes
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </header>
+
+  <main>
+
+    <section class="intro">
+      <h2>¿Qué deseas realizar?</h2>
+
+      <p>
+        Desarrolla la guía docente de manera progresiva, desde la elaboración
+        del cronograma hasta la definición del sistema y los instrumentos
+        de evaluación, conforme a los lineamientos institucionales de la UNPHU.
+      </p>
+    </section>
+
+   <div class="avisoV2">
+     <span id="estadoV2" role="status">V2 · Iniciando…</span>
+     <button type="button" id="reintentarV2" hidden>Reintentar</button>
+     <noscript>Activa JavaScript para utilizar la aplicación.</noscript>
+   </div>
+   <section class="options">
+
+  <!-- PASO 1 -->
+  <article class="card">
+    <div class="card-number">1</div>
+
+    <h3>Elaborar cronograma</h3>
+
+    <p>
+      Organiza los contenidos, metodologías de enseñanza,
+      actividades formativas, REA, recursos y bibliografía
+      de la asignatura por semana y clase.
+    </p>
+
+    <a
+      id="btnElaborarCronograma"
+      class="button"
+      aria-disabled="true"
+    >
+      Iniciar cronograma
+    </a>
+  </article>
+
+  <!-- PASO 2 -->
+  <article class="card">
+    <div class="card-number">2</div>
+
+    <h3>Elaborar sistema de evaluación</h3>
+
+    <p>
+      Define el sistema de evaluación de la asignatura
+      tomando como referencia el cronograma completo
+      elaborado en el paso 1.
+    </p>
+
+    <a
+      id="btnSistemaEvaluacion"
+      class="button"
+      aria-disabled="true"
+    >
+      Iniciar sistema de evaluación
+    </a>
+  </article>
+
+  <!-- PASO 3 -->
+  <article class="card">
+    <div class="card-number">3</div>
+
+    <h3>Elaborar instrumentos de evaluación</h3>
+
+    <p>
+      Diseña los instrumentos de evaluación correspondientes
+      tomando como referencia el sistema de evaluación
+      definido en el paso 2.
+    </p>
+
+    <a
+      id="btnInstrumentosEvaluacion"
+      class="button"
+      aria-disabled="true"
+    >
+      Iniciar instrumentos
+    </a>
+  </article>
+
+       <!-- PASO 4 -->
+  <article class="card">
+    <div class="card-number">4</div>
+
+    <h3>Revisión y finalización</h3>
+
+    <p>
+      Revisa la coherencia integral de la Guía Docente,
+      verifica el cronograma, el sistema y los instrumentos
+      de evaluación antes de finalizarla.
+    </p>
+
+    <a
+      id="btnRevisionFinalizacion"
+      class="button"
+      aria-disabled="true"
+    >
+      Revisar guía docente
+    </a>
+  </article>
+
+</section>
+
+    <section
+      style="
+        margin-top: 32px;
+        text-align: center;
+     "
+ >
+     
+  <a
+    id="btnMisGuias"
+    class="button"
+    aria-disabled="true"
+  >
+    Mis guías finalizadas
+  </a>
+
+</section>
+
+  </main>
+
+ <footer>
+  <p>
+    Guía Docente UNPHU DDCP · Herramienta de apoyo académico
+  </p>
+
+  <p style="margin-top: 8px;">
+    Desarrollado por John Joseph Ortega Pérez ·
+    Universidad Nacional Pedro Henríquez Ureña (UNPHU)
+  </p>
+
+  <p style="margin-top: 6px;">
+    La inteligencia artificial apoya la elaboración de la guía docente;
+    las decisiones académicas permanecen bajo responsabilidad del docente.
+  </p>
+</footer>
+<script src="catalogo-academico.js"></script>
+<script src="database.js"></script>
+<script src="storage.js"></script>
+<script src="migration.js"></script>
+<script>
+(() => {
+  'use strict';
+  const porId = id => document.getElementById(id);
+  const estado = porId('estadoV2');
+  const reintentar = porId('reintentarV2');
+  const enlaces = [...document.querySelectorAll('main a.button')];
+  let ocupado = false;
+
+  function bloquear() {
+    for (const enlace of enlaces) {
+      enlace.removeAttribute('href');
+      enlace.setAttribute('aria-disabled','true');
+      enlace.onclick = null;
+    }
+  }
+  function vincular(id, ruta, disponible = true, aviso = '') {
+    const enlace = porId(id);
+    enlace.href = disponible ? ruta : '#';
+    enlace.removeAttribute('aria-disabled');
+    if (!disponible) enlace.onclick = evento => {
+      evento.preventDefault();
+      alert(aviso);
+    };
+  }
+
+  function mostrarProgreso(respaldo) {
+    const datos = respaldo?.datosGuia;
+    const instrumentos = datos?.instrumentosEvaluacion;
+    const lista = valor => Array.isArray(valor) ? valor : [];
+    let requeridos = 0;
+    for (const rubro of lista(instrumentos?.fuente?.sistemaEvaluacion?.rubrosAceptados)) {
+      for (const actividad of lista(rubro?.actividades)) {
+        requeridos += lista(actividad?.instrumentos).length;
+      }
+    }
+    porId('btnElaborarCronograma').textContent = datos ? 'Continuar cronograma' : 'Iniciar cronograma';
+    vincular('btnElaborarCronograma', datos ? 'elaborar.html' : 'elaborar.html?modo=nueva');
+    vincular('btnSistemaEvaluacion', 'evaluacion.html', datos?.cronogramaCompletado === true,
+      'Para elaborar el sistema de evaluación, primero debe completar el cronograma de la asignatura.');
+    vincular('btnInstrumentosEvaluacion', 'instrumentos.html',
+      instrumentos?.sistemaEvaluacionCompletado === true,
+      'Para elaborar los instrumentos de evaluación, primero debe completar el Sistema de Evaluación de la asignatura.');
+    vincular('btnRevisionFinalizacion', 'revision.html',
+      requeridos > 0 && lista(instrumentos?.elaborados).length === requeridos,
+      'Para revisar y finalizar la Guía Docente, primero debe completar todos los instrumentos de evaluación requeridos.');
+    vincular('btnMisGuias', 'mis-guias.html');
+  }
+
+  async function iniciar() {
+    if (ocupado) return;
+    ocupado = true;
+    bloquear();
+    reintentar.hidden = true;
+    estado.textContent = 'V2 · Comprobando el almacenamiento de este navegador…';
+    try {
+      if (location.protocol === 'file:') throw new Error('Abre la V2 desde GitHub Pages o un servidor local.');
+      if (!window.CatalogoAcademico || !window.GuiaDB || !window.GuiaStorage || !window.GuiaMigracion)
+        throw new Error('Comprueba que los cuatro archivos JavaScript estén junto a index.html.');
+      await GuiaDB.abrir();
+      let aviso = '';
+      try {
+        const resultado = await GuiaMigracion.migrar();
+        const informe = resultado.informe;
+        if (resultado.estado === 'migrada') {
+          aviso = 'Copia inicial verificada. Guías finalizadas copiadas: ' + informe.finalizadas +
+            (informe.respaldoActivo ? '. Se recuperó el trabajo en curso.' : '.');
+          if (informe.pendientesClasificacion) aviso += ' Pendientes de clasificación: ' + informe.pendientesClasificacion + '.';
+        }
+        if (informe?.avisos?.length) aviso += ' Hay datos auxiliares sin respaldo activo que permanecen en V1.';
+      } catch (error) {
+        // Permitir consultar una V2 ya existente aunque haya un conflicto con la V1.
+        aviso = 'No se completó la copia desde V1. ' + error.message +
+          ' Solo se muestran los datos de V2.';
+        reintentar.hidden = false;
+      }
+      const [respaldo, total] = await Promise.all([
+        GuiaStorage.obtenerActivo(), GuiaStorage.contar('guiasFinalizadas')
+      ]);
+      mostrarProgreso(respaldo);
+      estado.textContent = 'V2 · Guías finalizadas en este navegador: ' + total + '. ' + aviso;
+    } catch (error) {
+      bloquear();
+      estado.textContent = 'No se pudo iniciar la V2. ' + error.message;
+      reintentar.hidden = false;
+    } finally {
+      ocupado = false;
+    }
+  }
+  reintentar.onclick = iniciar;
+  window.addEventListener('pageshow', evento => { if (evento.persisted) iniciar(); });
+  iniciar();
+})();
+</script>
+</body>
+</html>
