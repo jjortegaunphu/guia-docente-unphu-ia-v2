@@ -1,0 +1,7687 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>V2 · Sistema de Evaluación · Guía Docente UNPHU IA</title>
+  
+<style>
+@keyframes giroEvaluacion {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.reloj-evaluacion {
+  display: inline-block;
+  font-size: 28px;
+  animation: giroEvaluacion 2s linear infinite;
+  margin-bottom: 8px;
+}
+
+.espera-evaluacion {
+  margin: 20px 0;
+  padding: 20px;
+  text-align: center;
+  background: #e9f4f1;
+  color: #004f3f;
+  border: 1px solid #b9d8cd;
+  border-radius: 8px;
+}
+</style>
+
+</head>
+
+<body>
+
+  <header>
+    <h1>Guía Docente UNPHU IA</h1>
+    <p>Elaboración del Sistema de Evaluación</p>
+  </header>
+
+  <main><div style="text-align:center;padding:10px;color:#005b48;background:#edf7f3">
+<span id="estadoV2" role="status">V2 · Recuperando la guía…</span>
+<button hidden id="recargarV2" onclick="location.reload()">Recargar</button></div>
+
+    <section id="cargando">
+      <h2>Preparando el sistema de evaluación...</h2>
+
+      <p>
+        Se está recuperando la información del cronograma
+        elaborado en el paso anterior.
+      </p>
+    </section>
+
+    <section
+      id="sistemaEvaluacion"
+      style="display:none;"
+    >
+
+
+<a
+  href="elaborar.html"
+  onclick="volverV2(event)"
+  style="
+    display:inline-block;
+    background:#006b50;
+    color:white;
+    padding:12px 20px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:600;
+    margin-bottom:12px;
+  "
+>
+  ← Volver al cronograma completo
+</a>
+
+      
+      <h2>XI. Sistema de Evaluación</h2>
+
+      <p>
+        El sistema de evaluación será generado tomando como
+        referencia el cronograma completo de la asignatura.
+      </p>
+
+      <div id="resumenAsignatura"></div>
+
+      <div id="contenidoSistemaEvaluacion"></div>
+
+    </section>
+
+    <section
+      id="errorEvaluacion"
+      style="display:none;"
+    >
+
+      <h2>No se puede elaborar el sistema de evaluación</h2>
+
+      <p id="mensajeErrorEvaluacion"></p>
+
+      <a href="index.html">
+        Volver al inicio
+      </a>
+
+    </section>
+
+  </main>
+
+
+<script src="catalogo-academico.js"></script>
+<script src="database.js"></script>
+<script src="storage.js"></script>
+<script src="migration.js"></script>
+<script>
+// Los validadores trabajan sobre una instantánea. Cada escritura vuelve a
+// comprobarla en la misma transacción que guarda la guía y sus adaptaciones.
+const claveActivaV2 = 'respaldoGuiaDocente';
+const claveRecV2 = 'recuperacionSincronizacionEvaluativa';
+const prefijoV2 = 'adaptacionEvaluativaAprobada:';
+const tablasV2 = ['guiasEnProceso','evaluaciones','respaldos'];
+const estadoV2 = document.getElementById('estadoV2');
+const panelV2 = document.getElementById('sistemaEvaluacion');
+let copiaV2 = new Map(), escribiendoV2 = false, errorV2 = false;
+const leerV2 = clave => copiaV2.get(clave) ?? null;
+function clavesV2() {
+  const codigo = String(datosPaso1?.configuracion?.codigoAsignatura || '').trim();
+  const fecha = String(datosPaso1?.fechaFinalizacion || '').trim();
+  return [...copiaV2.keys()].filter(k => {
+    if (!k.startsWith(prefijoV2)) return false;
+    try {
+      const partes = JSON.parse(k.slice(prefijoV2.length));
+      return Array.isArray(partes) && partes[0] === codigo && partes[1] === fecha;
+    } catch { return false; }
+  });
+}
+function instantaneaV2(tx, listo, fallo) {
+  const lecturas = [
+    tx.objectStore('guiasEnProceso').get(claveActivaV2),
+    tx.objectStore('respaldos').get(claveRecV2),
+    tx.objectStore('evaluaciones').getAll(IDBKeyRange.bound(prefijoV2,prefijoV2+'\uffff'))
+  ];
+  lecturas[2].onsuccess = () => {
+    try {
+      const [activo,rec,aprobaciones] = lecturas.map(p => p.result);
+      const datos = new Map();
+      if (activo) datos.set(claveActivaV2, JSON.stringify(activo));
+      if (rec) datos.set(claveRecV2, JSON.stringify(rec.valor));
+      for (const a of aprobaciones) datos.set(a.id,JSON.stringify(a.valor));
+      listo(datos);
+    } catch (e) { fallo(e); tx.abort(); }
+  };
+}
+async function confirmarV2(cambios) {
+  if (escribiendoV2 || errorV2) throw new Error('No se puede confirmar otra operación en este momento.');
+  escribiendoV2 = panelV2.inert = true;
+  estadoV2.textContent = 'V2 · Guardando…';
+  let causa, siguiente;
+  try {
+    await GuiaDB.transaccion(tablasV2,'readwrite', tx => {
+      instantaneaV2(tx, actual => {
+        if (actual.size !== copiaV2.size || [...actual].some(([k,v]) => leerV2(k) !== v))
+          throw new Error('Los datos cambiaron en otra pestaña. Recarga la página antes de continuar.');
+        siguiente = actual;
+        for (const [clave, valor] of cambios) {
+          if (clave === claveActivaV2) {
+            const nuevo = GuiaStorage.registroActivo({...valor,fechaUltimaModificacion:new Date().toISOString()});
+            tx.objectStore('guiasEnProceso').put(nuevo);
+            siguiente.set(clave, JSON.stringify(nuevo));
+          } else if (clave === claveRecV2 && valor === null) {
+            tx.objectStore('respaldos').delete(clave);
+            siguiente.delete(clave);
+          } else if (clave.startsWith(prefijoV2)) {
+            const op = GuiaStorage.operacionAuxiliar(clave, valor);
+            tx.objectStore(op.almacen).put(op.registro);
+            siguiente.set(clave, JSON.stringify(valor));
+          } else throw new Error('Clave de evaluación no válida.');
+        }
+      }, e => causa = e);
+    });
+    copiaV2 = siguiente;
+    estadoV2.textContent = 'V2 · Cambios guardados en este navegador.';
+  } catch (e) {
+    errorV2 = true;
+    estadoV2.textContent = 'No se guardaron los últimos cambios. ' + (causa || e).message +
+      ' Conserva una copia de tus cambios antes de recargar.';
+    estadoV2.style.color = '#972319';
+    document.getElementById('recargarV2').hidden = false;
+    throw causa || e;
+  } finally {
+    escribiendoV2 = false;
+    panelV2.inert = errorV2;
+  }
+}
+async function guardarV2(clave, texto) {
+  await confirmarV2([[clave,JSON.parse(texto)]]);
+}
+async function volverV2(evento) {
+  evento.preventDefault();
+  if (escribiendoV2 || errorV2) return;
+  panelV2.inert = escribiendoV2 = true;
+  try {
+    await GuiaStorage.guardarAuxiliar('volverCronogramaCompleto','si');
+    location.assign('elaborar.html');
+  } catch (e) { estadoV2.textContent = 'No se pudo volver al cronograma. ' + e.message; }
+  finally { panelV2.inert = escribiendoV2 = false; }
+}
+window.addEventListener('beforeunload',e => {
+  if (escribiendoV2) { e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('pageshow',e => { if (e.persisted) location.reload(); });
+async function iniciarV2() {
+  try {
+    if (!window.GuiaDB || !window.GuiaStorage || !window.GuiaMigracion || !window.CatalogoAcademico)
+      throw new Error('Comprueba que los cuatro archivos JavaScript estén disponibles.');
+    await GuiaDB.abrir();
+    if (!await GuiaStorage.obtenerActivo()) await GuiaMigracion.migrar();
+    await GuiaDB.transaccion(tablasV2,'readonly',tx =>
+      instantaneaV2(tx, datos => copiaV2 = datos, e => console.error(e)));
+    estadoV2.textContent = 'V2 · Sistema de evaluación';
+    await cargarDatosPaso1();
+  } catch (e) { mostrarError('No se pudo iniciar la evaluación. ' + e.message); }
+}
+
+
+    
+let generacionEvaluacionEnCurso = false;
+
+function mostrarEsperaEvaluacion(nombreRubro) {
+  const contenedor =
+    document.getElementById("contenidoSistemaEvaluacion");
+
+  if (!contenedor) return;
+
+  contenedor.innerHTML = `
+    <div class="espera-evaluacion" role="status" aria-live="polite">
+      <span class="reloj-evaluacion">◷</span>
+      <div id="mensajeEsperaEvaluacion"></div>
+      <p>Por favor, espere mientras se prepara la propuesta académica.</p>
+    </div>
+  `;
+
+  document.getElementById(
+    "mensajeEsperaEvaluacion"
+  ).textContent =
+    "La IA está elaborando " + nombreRubro + ".";
+}
+
+
+    let datosPaso1 = null;
+
+    let propuestaEvaluacionActual = null;
+
+    async function cargarDatosPaso1(){
+
+      
+const diagnosticoRecuperacion =
+  diagnosticarRecuperacionEvaluativa();
+
+if (diagnosticoRecuperacion.requiereIntervencion) {
+  console.error(
+    "Sincronización evaluativa pendiente de recuperación:",
+    diagnosticoRecuperacion.estado
+  );
+
+  mostrarError(
+    "Se detectó una sincronización evaluativa " +
+    "que requiere revisión antes de continuar. " +
+    "No modifique la guía hasta completar " +
+    "la recuperación de los datos."
+  );
+
+  return;
+}
+
+
+      const respaldo =
+        leerV2("respaldoGuiaDocente");
+
+      if (!respaldo) {
+        mostrarError(
+          "No se encontró un cronograma previamente elaborado."
+        );
+        return;
+      }
+
+      try {
+
+        const datosGuardados =
+          JSON.parse(respaldo);
+
+        if (
+          !datosGuardados.datosGuia ||
+          datosGuardados.datosGuia.cronogramaCompletado !== true
+        ) {
+
+          mostrarError(
+            "Para elaborar el sistema de evaluación, primero debe completar el cronograma de la asignatura."
+          );
+
+          return;
+        }
+
+        datosPaso1 =
+          datosGuardados.datosGuia;
+
+        await mostrarSistemaEvaluacion();
+
+      } catch (error) {
+
+        console.error(
+          "Error al recuperar el cronograma:",
+          error
+        );
+
+        mostrarError(
+          "No fue posible recuperar correctamente la información del cronograma."
+        );
+
+      }
+
+    }
+
+function prepararActividadesCronograma(){
+
+  const actividades = [];
+
+  datosPaso1.cronograma.forEach(semana => {
+
+    semana.propuesta?.clases?.forEach(clase => {
+
+      clase.metodologiasActividades?.forEach(item => {
+
+        actividades.push({
+          semana: semana.semana,
+          clase: clase.clase,
+          contenido: clase.contenido || "",
+          metodologia: item.metodologia || "",
+          actividadFormativa:
+            item.actividadFormativa || "",
+          rea:
+            item.codigosREA || []
+        });
+
+      });
+
+      clase.actividadesAdicionales?.forEach(item => {
+
+        actividades.push({
+          semana: semana.semana,
+          clase: clase.clase,
+          contenido: clase.contenido || "",
+          metodologia: "Actividad adicional",
+          actividadFormativa:
+            item.actividadFormativa ||
+            item.actividad ||
+            "",
+          rea:
+            item.codigosREA || []
+        });
+
+      });
+
+/* ==================================================
+INCORPORAR PRUEBA DIAGNÓSTICA DEL CRONOGRAMA
+================================================== */
+
+if (
+  clase.evaluacionDiagnostica &&
+  Number(semana.semana) === 1 &&
+  Number(clase.clase) === 1
+) {
+
+  const diagnostico =
+    clase.evaluacionDiagnostica;
+
+  actividades.push({
+    semana: 1,
+    clase: 1,
+    contenido:
+      clase.contenido || "",
+    metodologia:
+      diagnostico.metodologia || "",
+    actividadFormativa:
+      diagnostico.actividadDiagnostica || "",
+    rea: [],
+    evaluacionDiagnostica: {
+      nombre:
+        diagnostico.nombre ||
+        "Prueba Diagnóstica",
+      tipo: "D",
+      valor: 0,
+      instrumento:
+        "Prueba objetiva",
+      metodologia:
+        diagnostico.metodologia || "",
+      mediacionDocente:
+        diagnostico.mediacionDocente || "",
+      actividadDiagnostica:
+        diagnostico.actividadDiagnostica || ""
+    }
+  });
+
+}
+      
+    });
+
+  });
+
+  return actividades;
+
+}
+
+function obtenerActividadesCronogramaDelRubro(rubro){
+
+  const actividades =
+    prepararActividadesCronograma();
+
+  if(!rubro){
+    return [];
+  }
+
+  const semanaInicio =
+    Number(rubro.semanaInicio || 1);
+
+  const semanaFin =
+    Number(rubro.semanaFin || rubro.semana);
+
+  return actividades.filter(actividad =>
+    Number(actividad.semana) >= semanaInicio &&
+    Number(actividad.semana) <= semanaFin &&
+    actividad.actividadFormativa
+  );
+
+}
+    
+function extraerREADeTexto(texto){
+
+  if(!texto){
+    return [];
+  }
+
+  const coincidencias =
+    texto.match(/REA\d+/gi) || [];
+
+  return [
+    ...new Set(
+      coincidencias.map(
+        codigo => codigo.toUpperCase()
+      )
+    )
+  ];
+
+}
+    
+function obtenerClasesCronogramaDelRubro(rubro){
+
+  const actividades =
+    obtenerActividadesCronogramaDelRubro(rubro);
+
+  const clasesUnicas = [];
+
+  actividades.forEach(actividad => {
+
+    let claseExistente =
+      clasesUnicas.find(item =>
+        Number(item.semana) === Number(actividad.semana) &&
+        Number(item.clase) === Number(actividad.clase)
+      );
+
+    if(!claseExistente){
+
+      claseExistente = {
+        semana: actividad.semana,
+        clase: actividad.clase,
+        contenido: actividad.contenido,
+        rea: []
+      };
+
+      clasesUnicas.push(
+        claseExistente
+      );
+
+    }
+
+    const reaEncontrados = [
+  ...(Array.isArray(actividad.rea)
+    ? actividad.rea
+    : []),
+
+  ...extraerREADeTexto(
+    actividad.actividadFormativa
+  )
+];
+
+reaEncontrados.forEach(codigoREA => {
+
+  const codigo =
+    String(codigoREA)
+      .trim()
+      .toUpperCase();
+
+  if(
+    codigo &&
+    !claseExistente.rea.includes(codigo)
+  ){
+    claseExistente.rea.push(codigo);
+  }
+
+});
+
+  });
+
+  return clasesUnicas;
+
+}
+
+
+/* ==================================================
+IDENTIFICAR EVALUACIONES PARA SINCRONIZAR
+CON EL CRONOGRAMA
+================================================== */
+
+function identificarEvaluacionesParaSincronizar() {
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  const evaluaciones = [];
+
+  rubrosAceptados.forEach(rubro => {
+
+    if (esComponenteTP(rubro)) {
+      return;
+    }
+
+    const actividades =
+      Array.isArray(rubro.actividades)
+        ? rubro.actividades
+        : [];
+
+    actividades.forEach(actividad => {
+
+      const semana = Number(actividad.semana);
+
+      
+  // La evaluación diagnóstica ya está integrada
+  // en el cronograma y no debe duplicarse.
+  if (
+    String(actividad.tipo || "")
+      .trim()
+      .toUpperCase() === "D"
+  ) {
+    return;
+  }
+
+
+  // Solo sincronizar evaluaciones cuya clase
+  // haya sido seleccionada por el docente.
+  const claseAplicacion =
+    Number(actividad.claseAplicacion);
+
+  if (
+    !Number.isInteger(claseAplicacion) ||
+    claseAplicacion < 1
+  ) {
+    return;
+  }
+
+      if (
+        !Number.isInteger(semana) ||
+        semana < 1 ||
+        !String(actividad.tecnica || "").trim()
+      ) {
+        return;
+      }
+
+      const semanaCronograma =
+        datosPaso1.cronograma?.find(
+          item => Number(item.semana) === semana
+        );
+
+      if (!semanaCronograma) {
+        return;
+      }
+
+      
+  // Verificar que la clase seleccionada
+  // exista realmente en la semana indicada.
+  const clasesSemana =
+    obtenerClasesDisponiblesEvaluacion(semana);
+
+  const claseExiste =
+    clasesSemana.some(
+      item => item.clase === claseAplicacion
+    );
+
+  if (!claseExiste) {
+    return;
+  }
+
+     
+evaluaciones.push({
+  rubro: rubro.rubro,
+  semana: semana,
+  claseAplicacion:
+    Number(actividad.claseAplicacion) > 0
+      ? Number(actividad.claseAplicacion)
+      : null,
+  tecnica: actividad.tecnica,
+  tipo: actividad.tipo || "",
+  instrumentos: actividad.instrumentos || [],
+  codigosREA: actividad.codigosREA || [],
+  valor: Number(actividad.valor || 0)
+});
+
+
+    });
+
+  });
+
+  return evaluaciones;
+}
+
+
+/* ==================================================
+PREPARAR RESUMEN DE EVALUACIONES PARA SINCRONIZAR
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function prepararResumenSincronizacionEvaluaciones() {
+
+  const evaluaciones =
+    identificarEvaluacionesParaSincronizar();
+
+  
+const obtenerEstadoAprobacion = evaluacion => {
+
+  const identificador =
+    obtenerIdentificadorAdaptacion({ evaluacion });
+
+  if (!identificador) {
+    return "Pendiente de revisión docente";
+  }
+
+  const registroGuardado = leerV2(
+    "adaptacionEvaluativaAprobada:" + identificador
+  );
+
+  if (!registroGuardado) {
+    return "Pendiente de revisión docente";
+  }
+
+  try {
+    const aprobacion = JSON.parse(registroGuardado);
+
+    
+if (aprobacion?.decisionDocente === "Aceptar") {
+  return aprobacion.aplicadaAlCronograma === true
+    ? "Aplicada al cronograma"
+    : "Aprobada por el docente. Pendiente de aplicación";
+}
+
+return "Pendiente de revisión docente";
+
+
+  } catch (error) {
+
+    console.error(
+      "Error al recuperar la aprobación docente:",
+      error
+    );
+
+    return "Pendiente de revisión docente";
+  }
+};
+
+
+  return evaluaciones.map(evaluacion => ({
+
+    rubro: evaluacion.rubro,
+
+    semana: evaluacion.semana,
+
+    claseAplicacion: evaluacion.claseAplicacion,
+
+    tecnica: evaluacion.tecnica,
+
+    tipo: evaluacion.tipo,
+
+    instrumentos: [...evaluacion.instrumentos],
+
+    codigosREA: [...evaluacion.codigosREA],
+
+    valor: evaluacion.valor,
+    
+    estado: obtenerEstadoAprobacion(evaluacion)
+
+
+  }));
+
+}
+
+    
+/* ==================================================
+CONSTRUIR VISTA PREVIA DE SINCRONIZACIÓN
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function construirVistaPreviaSincronizacionEvaluaciones() {
+
+  const evaluaciones =
+    prepararResumenSincronizacionEvaluaciones();
+
+  if (evaluaciones.length === 0) {
+    return `
+      <p>
+        No hay evaluaciones con una clase de
+        aplicación seleccionada pendientes
+        de revisión.
+      </p>
+    `;
+  }
+
+  const filas = evaluaciones.map((evaluacion, indice) => `
+    <tr>
+      <td>${evaluacion.rubro}</td>
+      <td>${evaluacion.semana}</td>
+      <td>${evaluacion.claseAplicacion}</td>
+      <td>${evaluacion.tecnica}</td>
+      <td>${evaluacion.tipo}</td>
+      <td>${evaluacion.instrumentos.join(", ")}</td>
+      <td>${evaluacion.codigosREA.join(", ")}</td>
+      <td>${evaluacion.valor}</td>
+      <td>${evaluacion.estado}</td>
+      <td style="text-align:center;">
+       <input
+         type="radio"
+         name="evaluacionAdaptar"
+         value="${indice}"
+          aria-label="Seleccionar evaluación de la semana ${evaluacion.semana}, clase ${evaluacion.claseAplicacion}"
+       >
+     </td>
+    </tr>
+  `).join("");
+
+  return `
+    <h3>Vista previa de sincronización</h3>
+
+    <p>
+      Las siguientes evaluaciones tienen una clase
+      de aplicación identificada. Su inclusión en
+      esta lista no modifica el cronograma.
+    </p>
+
+    <div style="overflow-x:auto;">
+      <table
+        border="1"
+        cellspacing="0"
+        cellpadding="8"
+        style="width:100%; border-collapse:collapse;"
+      >
+        <thead>
+          <tr>
+            <th>Rubro</th>
+            <th>Semana</th>
+            <th>Clase</th>
+            <th>Técnica</th>
+            <th>Tipo</th>
+            <th>Instrumentos</th>
+            <th>REA</th>
+            <th>Valor</th>
+            <th>Estado</th>
+            <th>Seleccionar</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filas}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+
+/* ==================================================
+MOSTRAR VISTA PREVIA DE SINCRONIZACIÓN
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+
+function mostrarVistaPreviaSincronizacionEvaluaciones() {
+
+  const contenedor =
+    document.getElementById(
+      "contenidoSistemaEvaluacion"
+    );
+
+  if (!contenedor) return;
+
+  const vistaPrevia =
+    construirVistaPreviaSincronizacionEvaluaciones();
+
+  const clasesOriginales =
+    construirVistaClasesOriginalesEvaluacion();
+
+  contenedor.innerHTML = `
+    <h3>Resumen de evaluaciones para sincronización</h3>
+
+    ${vistaPrevia}
+
+    <h3 style="margin-top:30px;">
+      Planificación original de las clases seleccionadas
+    </h3>
+
+    ${clasesOriginales}
+
+<div style="margin-top:20px;">
+
+  <button
+    type="button"
+    id="btnGenerarAdaptacionEvaluacion"
+    style="margin-right:10px;"
+  >
+    Generar propuesta de adaptación con IA
+  </button>
+
+</div>
+
+<div
+  id="panelRevisionAdaptacionEvaluacion"
+  style="margin-top:20px;"
+></div>
+
+<div style="margin-top:20px;">
+      <button
+        type="button"
+        onclick="mostrarVistaFinalSistemaEvaluacion()"
+      >
+        ← Volver al Sistema de Evaluación
+      </button>
+     </div>
+`;
+
+  const botonAdaptacion =
+    document.getElementById(
+      "btnGenerarAdaptacionEvaluacion"
+    );
+
+  if (botonAdaptacion) {
+
+    botonAdaptacion.onclick = async function() {
+
+      const seleccion =
+        contenedor.querySelector(
+          'input[name="evaluacionAdaptar"]:checked'
+        );
+
+      if (!seleccion) {
+        alert(
+          "Primero debes seleccionar una evaluación de la tabla."
+        );
+        return;
+      }
+
+      const indice = Number(seleccion.value);
+
+      const evaluacionesDisponibles =
+       identificarEvaluacionesParaSincronizar();
+
+      const evaluacionSeleccionada =
+       evaluacionesDisponibles[indice];
+
+      
+const identificadorSeleccionado =
+  obtenerIdentificadorAdaptacion({
+    evaluacion: evaluacionSeleccionada
+  });
+
+const claveAprobacionSeleccionada =
+  identificadorSeleccionado
+    ? "adaptacionEvaluativaAprobada:" + identificadorSeleccionado
+    : null;
+
+const aprobacionGuardadaTexto =
+  claveAprobacionSeleccionada
+    ? leerV2(claveAprobacionSeleccionada)
+    : null;
+      
+
+let aprobacionExistente = null;
+
+if (aprobacionGuardadaTexto) {
+  try {
+    const registroRecuperado =
+      JSON.parse(aprobacionGuardadaTexto);
+
+    if (
+      registroRecuperado?.decisionDocente === "Aceptar" &&
+      registroRecuperado?.propuestaAdaptacion
+    ) {
+      aprobacionExistente = registroRecuperado;
+    }
+
+  } catch (error) {
+    console.error(
+      "Error al recuperar la propuesta aprobada:",
+      error
+    );
+  }
+}
+
+      
+if (aprobacionExistente) {
+
+  mostrarPropuestaRevisionDocente(
+    aprobacionExistente
+  );
+
+  alert(
+    "Esta evaluación ya tiene una propuesta aprobada. " +
+    "Se recuperó la versión guardada sin generar otra con IA."
+  );
+
+  return;
+}
+
+      
+      botonAdaptacion.disabled = true;
+      botonAdaptacion.textContent =
+        "Generando propuesta con IA...";
+      const panelEsperaAdaptacion =
+        document.getElementById(
+          "panelRevisionAdaptacionEvaluacion"
+        );
+
+if (panelEsperaAdaptacion) {
+  panelEsperaAdaptacion.innerHTML = `
+    <div
+      class="espera-evaluacion"
+      role="status"
+      aria-live="polite"
+    >
+      <span class="reloj-evaluacion">◷</span>
+      <div>
+        Espere mientras la IA genera la propuesta
+        de adaptación evaluativa...
+      </div>
+    </div>
+  `;
+}
+      try {
+
+        const resultado =
+          await generarPropuestaAdaptacionEvaluacion(
+            indice
+          );
+
+        console.log(
+          "Propuesta pendiente de revisión docente:",
+          resultado
+        );
+
+        mostrarPropuestaRevisionDocente(resultado);
+
+        alert(
+          "La IA generó una propuesta. " +
+          "Todavía no se ha aplicado al cronograma."
+        );
+
+      } catch (error) {
+
+        if (panelEsperaAdaptacion) {
+            panelEsperaAdaptacion.innerHTML = "";
+         }
+
+        console.error(
+          "Error al generar la adaptación:",
+          error
+        );
+
+        alert(
+          error.message ||
+          "No fue posible generar la propuesta."
+        );
+
+      } finally {
+
+        botonAdaptacion.disabled = false;
+        botonAdaptacion.textContent =
+          "Generar propuesta de adaptación con IA";
+
+      }
+
+    };
+
+  }
+
+}
+
+
+    
+/* ==================================================
+OBTENER CLASES DISPONIBLES PARA UNA EVALUACIÓN
+================================================== */
+
+function obtenerClasesDisponiblesEvaluacion(semanaEvaluacion) {
+
+  const semana = datosPaso1.cronograma?.find(
+    item =>
+      Number(item.semana) === Number(semanaEvaluacion)
+  );
+
+  if (!semana) {
+    return [];
+  }
+
+  const clases =
+    Array.isArray(semana.propuesta?.clases)
+      ? semana.propuesta.clases
+      : [];
+
+  return clases.map(clase => ({
+    semana: Number(semana.semana),
+    clase: Number(clase.clase),
+    contenido: clase.contenido || "",
+    metodologiasActuales:
+      Array.isArray(clase.metodologiasActividades)
+        ? clase.metodologiasActividades
+        : []
+  }));
+}
+
+  
+/* ==================================================
+OBTENER COPIA DE LA CLASE PARA PROPONER ADAPTACIONES
+SIN MODIFICAR EL CRONOGRAMA ORIGINAL
+================================================== */
+
+function obtenerCopiaClaseParaSincronizacion(
+  semanaEvaluacion,
+  claseAplicacion
+) {
+
+  const semana = datosPaso1.cronograma?.find(
+    item =>
+      Number(item.semana) === Number(semanaEvaluacion)
+  );
+
+  if (!semana) {
+    return null;
+  }
+
+  const clases =
+    Array.isArray(semana.propuesta?.clases)
+      ? semana.propuesta.clases
+      : [];
+
+  const clase = clases.find(
+    item =>
+      Number(item.clase) === Number(claseAplicacion)
+  );
+
+  if (!clase) {
+    return null;
+  }
+
+  return JSON.parse(JSON.stringify(clase));
+
+}
+
+
+/* ==================================================
+PREPARAR COPIA SEGURA DE LA CLASE PARA ADAPTACIÓN
+SIN MODIFICAR EL CRONOGRAMA ORIGINAL
+================================================== */
+
+function prepararCopiaSeguraAdaptacionAprobada(registro) {
+
+  if (
+    !registro ||
+    registro.decisionDocente !== "Aceptar" ||
+    !registro.propuestaAdaptacion ||
+    !registro.evaluacion
+  ) {
+    return null;
+  }
+
+  console.log(
+  "Clase original disponible para sincronización:",
+  !!registro.claseOriginal
+);
+
+  const evaluacion = registro.evaluacion;
+  const propuesta = registro.propuestaAdaptacion;
+
+  const claseCopia = obtenerCopiaClaseParaSincronizacion(
+    evaluacion.semana,
+    evaluacion.claseAplicacion
+  );
+
+  if (
+    !claseCopia ||
+    !Array.isArray(claseCopia.metodologiasActividades)
+  ) {
+    return null;
+  }
+
+  const indice = propuesta.indiceActividadSeleccionada;
+
+  if (
+    !Number.isInteger(indice) ||
+    indice < 0 ||
+    indice >= claseCopia.metodologiasActividades.length
+  ) {
+    return null;
+  }
+    
+  if (
+    JSON.stringify(claseCopia) !==
+    JSON.stringify(registro.claseOriginal)
+  ) {
+    console.warn(
+      "La clase original presenta cambios desde la aprobación docente."
+    );
+    return null;
+  }
+
+  
+  return {
+    semana: Number(evaluacion.semana),
+    clase: Number(evaluacion.claseAplicacion),
+    indiceActividadSeleccionada: indice,
+    claseCopia: claseCopia,
+    propuestaAprobada: JSON.parse(
+      JSON.stringify(propuesta)
+    ),
+    aplicadaAlCronograma: false
+  };
+}
+
+
+/* ==================================================
+PREPARAR CLASE ADAPTADA EN COPIA INDEPENDIENTE
+SIN MODIFICAR EL CRONOGRAMA ORIGINAL
+================================================== */
+
+function prepararClaseAdaptadaEnCopia(registro) {
+
+  const preparacion =
+    prepararCopiaSeguraAdaptacionAprobada(registro);
+
+  if (!preparacion) {
+    return null;
+  }
+
+  const claseAdaptada = JSON.parse(
+    JSON.stringify(preparacion.claseCopia)
+  );
+
+  const indice =
+    preparacion.indiceActividadSeleccionada;
+
+  const propuesta =
+    preparacion.propuestaAprobada;
+
+  const actividad =
+    claseAdaptada.metodologiasActividades[indice];
+
+  if (
+    typeof propuesta.actividadAdaptada !== "string" ||
+    !propuesta.actividadAdaptada.trim() ||
+    typeof propuesta.metodologia !== "string" ||
+    !propuesta.metodologia.trim() ||
+    typeof propuesta.mediacionDocenteAdaptada !== "string" ||
+    !propuesta.mediacionDocenteAdaptada.trim() ||
+    !Array.isArray(propuesta.codigosREA) ||
+    propuesta.codigosREA.length === 0
+  ) {
+    return null;
+  }
+
+  
+  // Validar los REA contra el programa oficial
+  const reaOficiales =
+    datosPaso1?.programa?.reaOficiales;
+
+  if (
+    !Array.isArray(reaOficiales) ||
+    reaOficiales.length === 0
+  ) {
+    console.warn(
+      "No hay resultados de aprendizaje oficiales disponibles."
+    );
+    return null;
+  }
+
+  const codigosOficiales = new Set(
+    reaOficiales.map(rea => rea.codigo)
+  );
+
+  const codigosPropuestos =
+    propuesta.codigosREA;
+
+  const codigosInvalidos =
+    codigosPropuestos.filter(
+      codigo => !codigosOficiales.has(codigo)
+    );
+
+  if (
+    codigosInvalidos.length > 0 ||
+    new Set(codigosPropuestos).size !==
+      codigosPropuestos.length
+  ) {
+    console.warn(
+      "La adaptación contiene REA inválidos o duplicados:",
+      codigosInvalidos
+    );
+    return null;
+  }
+
+
+  actividad.actividadFormativa =
+    propuesta.actividadAdaptada;
+
+  actividad.metodologia =
+    propuesta.metodologia;
+
+  actividad.explicacionMetodologia =
+    propuesta.mediacionDocenteAdaptada;
+
+  actividad.codigosREA =
+    [...propuesta.codigosREA];
+
+  return {
+    semana: preparacion.semana,
+    clase: preparacion.clase,
+    indiceActividadSeleccionada: indice,
+    claseOriginal: preparacion.claseCopia,
+    claseAdaptada: claseAdaptada,
+    aplicadaAlCronograma: false
+  };
+}
+
+
+/* ==================================================
+PREPARAR SINCRONIZACION SEGURA DEL CRONOGRAMA
+SIN MODIFICAR LOS DATOS ORIGINALES
+================================================== */
+
+function prepararSincronizacionAdaptacionAprobada(registro) {
+
+    // Impedir preparar una adaptación ya aplicada
+  if (
+    !registro ||
+    registro.aplicadaAlCronograma !== false
+  ) {
+    console.warn(
+      "La adaptación no está pendiente de aplicación."
+    );
+    return null;
+  }
+
+  // Verificar que el registro recibido siga vigente
+  const clavesAdaptaciones = clavesV2()
+    .filter(clave =>
+      clave.startsWith("adaptacionEvaluativaAprobada:")
+    );
+
+  const registrosCoincidentes = [];
+
+  for (const clave of clavesAdaptaciones) {
+    let registroGuardado;
+
+    try {
+      registroGuardado = JSON.parse(
+        leerV2(clave)
+      );
+    } catch (error) {
+      console.warn(
+        "No se pudo interpretar un registro de adaptación."
+      );
+      return null;
+    }
+
+    if (
+      Number(registroGuardado?.evaluacion?.semana) ===
+        Number(registro.evaluacion?.semana) &&
+      Number(registroGuardado?.evaluacion?.claseAplicacion) ===
+        Number(registro.evaluacion?.claseAplicacion)
+    ) {
+      registrosCoincidentes.push(registroGuardado);
+    }
+  }
+
+  if (
+    registrosCoincidentes.length !== 1 ||
+    registrosCoincidentes[0].decisionDocente !== "Aceptar" ||
+    registrosCoincidentes[0].aplicadaAlCronograma !== false ||
+    JSON.stringify(registrosCoincidentes[0]) !==
+      JSON.stringify(registro)
+  ) {
+    console.warn(
+      "El registro aprobado no coincide con su versión guardada."
+    );
+    return null;
+  }
+
+    const preparacion =
+    prepararClaseAdaptadaEnCopia(registro);
+
+  if (!preparacion) {
+    return null;
+  }
+
+  if (!Array.isArray(datosPaso1?.cronograma)) {
+    return null;
+  }
+
+    // Verificar la consistencia con el respaldo guardado
+  let respaldoSincronizacion;
+
+  try {
+    respaldoSincronizacion = JSON.parse(
+      leerV2("respaldoGuiaDocente")
+    );
+  } catch (error) {
+    console.warn(
+      "No se pudo interpretar el respaldo de la guía."
+    );
+    return null;
+  }
+
+  const cronogramaRespaldado =
+    respaldoSincronizacion?.datosGuia?.cronograma;
+
+  if (
+    !Array.isArray(cronogramaRespaldado) ||
+    JSON.stringify(datosPaso1.cronograma) !==
+      JSON.stringify(cronogramaRespaldado)
+  ) {
+    console.warn(
+      "El cronograma en memoria no coincide con el respaldo guardado."
+    );
+    return null;
+  }
+
+  const cronogramaCopia = JSON.parse(
+    JSON.stringify(datosPaso1.cronograma)
+  );
+
+    const semanasCoincidentes = cronogramaCopia.filter(
+    semana => Number(semana.semana) ===
+      preparacion.semana
+  );
+
+  if (semanasCoincidentes.length !== 1) {
+    console.warn(
+      "No se encontró una semana única para la sincronización."
+    );
+    return null;
+  }
+
+  const semanaDestino = semanasCoincidentes[0];
+
+  if (
+    !semanaDestino ||
+    !Array.isArray(semanaDestino.propuesta?.clases)
+  ) {
+    return null;
+  }
+
+   const indicesClasesCoincidentes =
+    semanaDestino.propuesta.clases
+      .map((clase, indice) =>
+        Number(clase.clase) === preparacion.clase
+          ? indice
+          : -1
+      )
+      .filter(indice => indice !== -1);
+
+  if (indicesClasesCoincidentes.length !== 1) {
+    console.warn(
+      "No se encontró una clase única para la sincronización."
+    );
+    return null;
+  }
+
+  const indiceClase = indicesClasesCoincidentes[0];
+
+  const claseDestino =
+    semanaDestino.propuesta.clases[indiceClase];
+
+  if (
+    JSON.stringify(claseDestino) !==
+    JSON.stringify(preparacion.claseOriginal)
+  ) {
+    console.warn(
+      "La clase de destino no coincide con la clase aprobada."
+    );
+    return null;
+  }
+
+  semanaDestino.propuesta.clases[indiceClase] =
+    JSON.parse(
+      JSON.stringify(preparacion.claseAdaptada)
+    );
+
+  return {
+    semana: preparacion.semana,
+    clase: preparacion.clase,
+    indiceActividadSeleccionada:
+      preparacion.indiceActividadSeleccionada,
+    cronogramaOriginal: JSON.parse(
+      JSON.stringify(datosPaso1.cronograma)
+    ),
+    cronogramaAdaptado: cronogramaCopia,
+    aplicadaAlCronograma: false
+  };
+}
+
+function validarRegistroRecuperacionSincronizacion(
+  registro,
+  operacion
+) {
+  if (!registro || !operacion) return false;
+
+  if (
+    registro.tipo !== "sincronizacionAdaptacionEvaluativa" ||
+    registro.estado !== "preparada" ||
+    registro.claveRespaldo !== "respaldoGuiaDocente" ||
+    registro.claveRegistro !== operacion.claveRegistro
+  ) {
+    return false;
+  }
+
+  let respaldoOriginal;
+  let adaptacionOriginal;
+
+  try {
+    respaldoOriginal = JSON.parse(registro.respaldoOriginal);
+    adaptacionOriginal = JSON.parse(registro.registroOriginal);
+  } catch (error) {
+    return false;
+  }
+
+  return (
+    JSON.stringify(respaldoOriginal) ===
+      JSON.stringify(operacion.respaldoOriginal) &&
+    JSON.stringify(adaptacionOriginal) ===
+      JSON.stringify(operacion.registroOriginal) &&
+    Number.isInteger(Number(registro.semana)) &&
+    Number.isInteger(Number(registro.clase)) &&
+    Number(registro.semana) ===
+      Number(adaptacionOriginal.evaluacion?.semana) &&
+    Number(registro.clase) ===
+      Number(adaptacionOriginal.evaluacion?.claseAplicacion)
+  );
+}
+
+    
+
+function actualizarActividadEnCronogramaInstrumentos(
+  cronogramaInstrumentos,
+  cronogramaOriginal,
+  cronogramaAdaptado,
+  semanaObjetivo,
+  claseObjetivo,
+  indiceActividad
+) {
+
+ 
+if (
+  !Array.isArray(cronogramaInstrumentos) ||
+  !Array.isArray(cronogramaOriginal) ||
+  !Array.isArray(cronogramaAdaptado) ||
+  !Number.isInteger(indiceActividad) ||
+  indiceActividad < 0
+) {
+  return null;
+}
+
+
+  const copiaInstrumentos = structuredClone(
+    cronogramaInstrumentos
+  );
+
+  const obtenerActividad = (cronograma) => {
+    const semanas = cronograma.filter(
+      item => Number(item.semana) ===
+        Number(semanaObjetivo)
+    );
+
+    if (semanas.length !== 1) return null;
+
+    const clases = semanas[0].propuesta?.clases
+      ?.filter(
+        item => Number(item.clase) ===
+          Number(claseObjetivo)
+      );
+
+    if (!clases || clases.length !== 1) {
+      return null;
+    }
+
+    return clases[0]
+      .metodologiasActividades?.[indiceActividad]
+      || null;
+  };
+
+ 
+const actividadOriginal = obtenerActividad(
+  cronogramaOriginal
+);
+
+const actividadOrigen = obtenerActividad(
+  cronogramaAdaptado
+);
+
+const actividadDestino = obtenerActividad(
+  copiaInstrumentos
+);
+
+if (
+  !actividadOriginal ||
+  !actividadOrigen ||
+  !actividadDestino
+) {
+  return null;
+}
+
+  const camposPermitidos = [
+    "actividadFormativa",
+    "metodologia",
+    "explicacionMetodologia",
+    "codigosREA"
+  ];
+
+  
+for (const campo of camposPermitidos) {
+  if (
+    !Object.prototype.hasOwnProperty.call(
+      actividadOriginal,
+      campo
+    ) ||
+    !Object.prototype.hasOwnProperty.call(
+      actividadOrigen,
+      campo
+    ) ||
+    !Object.prototype.hasOwnProperty.call(
+      actividadDestino,
+      campo
+    )
+  ) {
+    return null;
+  }
+
+  if (
+    JSON.stringify(actividadDestino[campo]) !==
+    JSON.stringify(actividadOriginal[campo])
+  ) {
+    console.warn(
+      "La copia de Instrumentos contiene " +
+      "diferencias previas en: " + campo
+    );
+    return null;
+  }
+
+  actividadDestino[campo] = structuredClone(
+    actividadOrigen[campo]
+  );
+}
+
+
+  return copiaInstrumentos;
+}
+
+   
+function prepararRegistroRecuperacionSincronizacion(
+  registro
+) {
+  const preparacion =
+    prepararSincronizacionAdaptacionAprobada(registro);
+
+  if (!preparacion) return null;
+
+  const claves = clavesV2().filter(
+    clave => clave.startsWith(
+      "adaptacionEvaluativaAprobada:"
+    )
+  );
+
+  const coincidencias = claves.filter(clave =>
+    leerV2(clave) === JSON.stringify(registro)
+  );
+
+  if (coincidencias.length !== 1) {
+    console.warn(
+      "No se encontró un registro aprobado único y vigente."
+    );
+    return null;
+  }
+
+  if (
+    leerV2(
+      "recuperacionSincronizacionEvaluativa"
+    ) !== null
+  ) {
+    console.warn(
+      "Existe una recuperación pendiente de revisión."
+    );
+    return null;
+  }
+
+  const claveRegistro = coincidencias[0];
+
+  const respaldoOriginal = leerV2(
+    "respaldoGuiaDocente"
+  );
+
+  const registroOriginal = leerV2(
+    claveRegistro
+  );
+
+  if (!respaldoOriginal || !registroOriginal) {
+    return null;
+  }
+
+  let respaldoAdaptado;
+  let registroAplicado;
+
+  try {
+    respaldoAdaptado = JSON.parse(respaldoOriginal);
+    registroAplicado = JSON.parse(registroOriginal);
+
+   
+respaldoAdaptado.datosGuia.cronograma =
+  JSON.parse(
+    JSON.stringify(preparacion.cronogramaAdaptado)
+  );
+
+const cronogramaInstrumentos =
+  respaldoAdaptado.datosGuia
+    ?.instrumentosEvaluacion
+    ?.fuente
+    ?.cronograma;
+
+const indiceActividad = Number(
+  registroAplicado
+    ?.propuestaAdaptacion
+    ?.indiceActividadSeleccionada
+);
+
+if (
+  !Array.isArray(cronogramaInstrumentos) ||
+  !Number.isInteger(indiceActividad) ||
+  indiceActividad < 0
+) {
+  console.error(
+    "No se encontró una copia válida del cronograma " +
+    "o el índice de la actividad aprobada."
+  );
+  return null;
+}
+
+
+const cronogramaInstrumentosActualizado =
+  actualizarActividadEnCronogramaInstrumentos(
+    cronogramaInstrumentos,
+    JSON.parse(respaldoOriginal).datosGuia.cronograma,
+    preparacion.cronogramaAdaptado,
+    preparacion.semana,
+    preparacion.clase,
+    indiceActividad
+  );
+
+
+if (!cronogramaInstrumentosActualizado) {
+  console.error(
+    "No fue posible preparar la actualización " +
+    "del cronograma de Instrumentos."
+  );
+  return null;
+}
+
+respaldoAdaptado.datosGuia
+  .instrumentosEvaluacion
+  .fuente
+  .cronograma =
+    cronogramaInstrumentosActualizado;
+
+registroAplicado.aplicadaAlCronograma = true;
+
+  } catch (error) {
+    return null;
+  }
+
+  return {
+    version: 1,
+    tipo: "sincronizacionAdaptacionEvaluativa",
+    estado: "preparada",
+    claveRespaldo: "respaldoGuiaDocente",
+    claveRegistro,
+    respaldoOriginal,
+    registroOriginal,
+    respaldoAdaptado: JSON.stringify(respaldoAdaptado),
+    registroAplicado: JSON.stringify(registroAplicado),
+    semana: preparacion.semana,
+    clase: preparacion.clase
+  };
+}
+   
+async function aplicarSincronizacionEvaluativaSegura(
+  registro,
+  confirmarAplicacion = false
+) {
+  if (confirmarAplicacion !== true) {
+    console.warn("Aplicación no autorizada.");
+    return false;
+  }
+
+  const operacion =
+    prepararRegistroRecuperacionSincronizacion(registro);
+
+  if (!operacion) return false;
+
+  const claveRecuperacion =
+    "recuperacionSincronizacionEvaluativa";
+
+  const claveRespaldo = operacion.claveRespaldo;
+  const claveRegistro = operacion.claveRegistro;
+
+let cronogramaOriginalEnRespaldo;
+
+try {
+  const respaldo = JSON.parse(
+    operacion.respaldoOriginal
+  );
+
+  cronogramaOriginalEnRespaldo =
+    respaldo.datosGuia?.cronograma;
+} catch (error) {
+  console.error("Respaldo original inválido.");
+  return false;
+}
+
+if (
+  !Array.isArray(cronogramaOriginalEnRespaldo) ||
+  JSON.stringify(datosPaso1.cronograma) !==
+    JSON.stringify(cronogramaOriginalEnRespaldo) ||
+  leerV2(claveRespaldo) !==
+    operacion.respaldoOriginal ||
+  leerV2(claveRegistro) !==
+    operacion.registroOriginal ||
+  leerV2(claveRecuperacion) !== null
+) {
+  console.error(
+    "El cronograma o los datos guardados cambiaron. " +
+    "Sincronización cancelada."
+  );
+  return false;
+}
+
+    
+  if (
+    !validarRegistroRecuperacionSincronizacion(
+      operacion,
+      {
+        claveRegistro,
+        respaldoOriginal: JSON.parse(
+          operacion.respaldoOriginal
+        ),
+        registroOriginal: JSON.parse(
+          operacion.registroOriginal
+        )
+      }
+    )
+  ) {
+    console.error("Registro de recuperación inválido.");
+    return false;
+  }
+
+  try {
+    const respaldoAdaptado = JSON.parse(
+      operacion.respaldoAdaptado
+    );
+
+    const registroAplicado = JSON.parse(
+      operacion.registroAplicado
+    );
+
+const respaldoOriginalValidado = JSON.parse(
+  operacion.respaldoOriginal
+);
+
+const registroOriginalValidado = JSON.parse(
+  operacion.registroOriginal
+);
+
+
+const respaldoSinCambioCronograma = structuredClone(
+  respaldoAdaptado
+);
+
+respaldoSinCambioCronograma.datosGuia.cronograma =
+  respaldoOriginalValidado.datosGuia.cronograma;
+
+const copiaOriginalInstrumentos =
+  respaldoOriginalValidado.datosGuia
+    ?.instrumentosEvaluacion
+    ?.fuente
+    ?.cronograma;
+
+const copiaAdaptadaInstrumentos =
+  respaldoAdaptado.datosGuia
+    ?.instrumentosEvaluacion
+    ?.fuente
+    ?.cronograma;
+
+if (
+  !Array.isArray(copiaOriginalInstrumentos) ||
+  !Array.isArray(copiaAdaptadaInstrumentos)
+) {
+  console.error(
+    "No se encontraron ambas versiones del " +
+    "cronograma de Instrumentos."
+  );
+  return false;
+}
+
+respaldoSinCambioCronograma.datosGuia
+  .instrumentosEvaluacion
+  .fuente
+  .cronograma = structuredClone(
+    copiaOriginalInstrumentos
+  );
+
+
+const registroSinCambioEstado = JSON.parse(
+  JSON.stringify(registroAplicado)
+);
+
+registroSinCambioEstado.aplicadaAlCronograma = false;
+
+if (
+  registroOriginalValidado.decisionDocente !== "Aceptar" ||
+  registroOriginalValidado.aplicadaAlCronograma !== false ||
+  registroAplicado.aplicadaAlCronograma !== true ||
+  !Array.isArray(
+    respaldoAdaptado.datosGuia?.cronograma
+  ) ||
+  JSON.stringify(respaldoSinCambioCronograma) !==
+    JSON.stringify(respaldoOriginalValidado) ||
+  JSON.stringify(registroSinCambioEstado) !==
+    JSON.stringify(registroOriginalValidado)
+) {
+  console.error(
+    "Se detectaron modificaciones no autorizadas."
+  );
+  return false;
+}
+
+    
+const propuestaValidada =
+  registroOriginalValidado.propuestaAdaptacion;
+
+const indiceValidado = Number(
+  propuestaValidada?.indiceActividadSeleccionada
+);
+
+if (
+  !Number.isInteger(indiceValidado) ||
+  indiceValidado < 0
+) {
+  console.error(
+    "Índice de actividad aprobada inválido."
+  );
+  return false;
+}
+
+
+const copiaEsperadaInstrumentos =
+  actualizarActividadEnCronogramaInstrumentos(
+    copiaOriginalInstrumentos,
+    respaldoOriginalValidado.datosGuia.cronograma,
+    respaldoAdaptado.datosGuia.cronograma,
+    operacion.semana,
+    operacion.clase,
+    indiceValidado
+  );
+
+
+if (
+  !copiaEsperadaInstrumentos ||
+  JSON.stringify(copiaEsperadaInstrumentos) !==
+    JSON.stringify(copiaAdaptadaInstrumentos)
+) {
+  console.error(
+    "La copia de Instrumentos contiene cambios " +
+    "distintos de la adaptación autorizada."
+  );
+  return false;
+}
+
+  
+const cronogramaOriginal = JSON.parse(
+  operacion.respaldoOriginal
+).datosGuia.cronograma;
+
+const cronogramaAdaptado =
+  respaldoAdaptado.datosGuia.cronograma;
+
+const propuesta =
+  registroOriginalValidado.propuestaAdaptacion;
+
+const semanaObjetivo = Number(operacion.semana);
+const claseObjetivo = Number(operacion.clase);
+const indiceActividad = Number(
+  propuesta?.indiceActividadSeleccionada
+);
+
+const buscarClase = cronograma => {
+  const semana = cronograma.find(
+    item => Number(item.semana) === semanaObjetivo
+  );
+
+  return semana?.propuesta?.clases?.find(
+    item => Number(item.clase) === claseObjetivo
+  );
+};
+
+const copiaOriginal = structuredClone(cronogramaOriginal);
+const copiaAdaptada = structuredClone(cronogramaAdaptado);
+
+const actividadOriginal = buscarClase(
+  copiaOriginal
+)?.metodologiasActividades?.[indiceActividad];
+
+const actividadAdaptada = buscarClase(
+  copiaAdaptada
+)?.metodologiasActividades?.[indiceActividad];
+
+if (!actividadOriginal || !actividadAdaptada) {
+  throw new Error("Actividad evaluativa no encontrada.");
+}
+
+const valoresEsperados = {
+  actividadFormativa: propuesta.actividadAdaptada,
+  metodologia: propuesta.metodologia,
+  explicacionMetodologia:
+    propuesta.mediacionDocenteAdaptada,
+  codigosREA: propuesta.codigosREA
+};
+
+for (const campo of Object.keys(valoresEsperados)) {
+  if (
+    JSON.stringify(actividadAdaptada[campo]) !==
+    JSON.stringify(valoresEsperados[campo])
+  ) {
+    throw new Error(
+      "La adaptación no coincide con la propuesta aprobada."
+    );
+  }
+
+  actividadAdaptada[campo] = structuredClone(
+    actividadOriginal[campo]
+  );
+}
+
+if (
+  JSON.stringify(copiaOriginal) !==
+  JSON.stringify(copiaAdaptada)
+) {
+  throw new Error(
+    "Se detectaron cambios fuera de la actividad autorizada."
+  );
+}
+
+    // El cronograma, la copia de Instrumentos y la decisión se confirman juntos.
+    await confirmarV2([[claveRespaldo,respaldoAdaptado],[claveRegistro,registroAplicado]]);
+    datosPaso1 = respaldoAdaptado.datosGuia;
+
+console.log(
+  "Adaptación evaluativa aplicada correctamente."
+);
+
+
+    return true;
+ 
+} catch (error) {
+  console.error(
+    "Error durante la sincronización:",
+    error
+  );
+
+  const recuperacionPendiente =
+    leerV2(
+      "recuperacionSincronizacionEvaluativa"
+    );
+
+  if (recuperacionPendiente !== null) {
+    console.error(
+      "SINCRONIZACIÓN INTERRUMPIDA: " +
+      "se requiere recuperación antes de continuar."
+    );
+
+    alert(
+      "La sincronización evaluativa fue interrumpida. " +
+      "No continúes editando la guía hasta recuperar " +
+      "los datos de forma segura."
+    );
+  }
+
+  return false;
+}
+
+}
+
+   
+function diagnosticarRecuperacionEvaluativa() {
+  const clave =
+    "recuperacionSincronizacionEvaluativa";
+
+  const contenido = leerV2(clave);
+
+  if (contenido === null) {
+    return {
+      estado: "sin_recuperacion",
+      requiereIntervencion: false
+    };
+  }
+
+  let operacion;
+
+  try {
+    operacion = JSON.parse(contenido);
+  } catch (error) {
+    return {
+      estado: "registro_invalido",
+      requiereIntervencion: true
+    };
+  }
+
+  if (
+    !operacion ||
+    operacion.version !== 1 ||
+    operacion.tipo !==
+      "sincronizacionAdaptacionEvaluativa" ||
+    operacion.estado !== "preparada" ||
+    operacion.claveRespaldo !==
+      "respaldoGuiaDocente" ||
+    typeof operacion.claveRegistro !== "string" ||
+    !operacion.claveRegistro.startsWith(
+      "adaptacionEvaluativaAprobada:"
+    )
+  ) {
+    return {
+      estado: "registro_invalido",
+      requiereIntervencion: true
+    };
+  }
+
+  const respaldoActual = leerV2(
+    operacion.claveRespaldo
+  );
+
+  const registroActual = leerV2(
+    operacion.claveRegistro
+  );
+
+  const respaldoOriginal =
+    respaldoActual === operacion.respaldoOriginal;
+
+  const respaldoAdaptado =
+    respaldoActual === operacion.respaldoAdaptado;
+
+  const registroOriginal =
+    registroActual === operacion.registroOriginal;
+
+  const registroAplicado =
+    registroActual === operacion.registroAplicado;
+
+  let estado = "inconsistente";
+
+  if (respaldoOriginal && registroOriginal) {
+    estado = "pendiente";
+  } else if (respaldoAdaptado && registroOriginal) {
+    estado = "respaldo_actualizado";
+  } else if (respaldoOriginal && registroAplicado) {
+    estado = "registro_actualizado";
+  } else if (respaldoAdaptado && registroAplicado) {
+    estado = "completada";
+  }
+
+  return {
+    estado,
+    requiereIntervencion: true,
+    semana: operacion.semana,
+    clase: operacion.clase
+  };
+}
+
+
+function verificarFinalizacionSincronizacionEvaluativa() {
+  const diagnostico =
+    diagnosticarRecuperacionEvaluativa();
+
+  if (diagnostico.estado !== "completada") {
+    return false;
+  }
+
+  const clave =
+    "recuperacionSincronizacionEvaluativa";
+
+  try {
+    const operacion = JSON.parse(
+      leerV2(clave)
+    );
+
+    if (
+      !operacion ||
+      operacion.version !== 1 ||
+      operacion.tipo !==
+        "sincronizacionAdaptacionEvaluativa" ||
+      operacion.estado !== "preparada" ||
+      operacion.claveRespaldo !==
+        "respaldoGuiaDocente" ||
+      typeof operacion.claveRegistro !== "string" ||
+      !operacion.claveRegistro.startsWith(
+        "adaptacionEvaluativaAprobada:"
+      )
+    ) {
+      return false;
+    }
+
+    const respaldo = JSON.parse(
+      operacion.respaldoAdaptado
+    );
+
+    const registro = JSON.parse(
+      operacion.registroAplicado
+    );
+
+    
+const respaldoOriginal = JSON.parse(
+  operacion.respaldoOriginal
+);
+
+const registroOriginal = JSON.parse(
+  operacion.registroOriginal
+);
+
+
+const respaldoSinCambios = structuredClone(respaldo);
+
+respaldoSinCambios.datosGuia.cronograma =
+  structuredClone(
+    respaldoOriginal.datosGuia.cronograma
+  );
+
+const cronogramaOriginalInstrumentos174 =
+  respaldoOriginal.datosGuia
+    ?.instrumentosEvaluacion
+    ?.fuente
+    ?.cronograma;
+
+const cronogramaAdaptadoInstrumentos174 =
+  respaldo.datosGuia
+    ?.instrumentosEvaluacion
+    ?.fuente
+    ?.cronograma;
+
+if (
+  !Array.isArray(cronogramaOriginalInstrumentos174) ||
+  !Array.isArray(cronogramaAdaptadoInstrumentos174)
+) {
+  console.error(
+    "No se encontraron las dos versiones del " +
+    "cronograma de Instrumentos."
+  );
+  return false;
+}
+
+respaldoSinCambios.datosGuia
+  .instrumentosEvaluacion
+  .fuente
+  .cronograma = structuredClone(
+    cronogramaOriginalInstrumentos174
+  );
+
+const registroSinCambios = structuredClone(registro);
+
+
+registroSinCambios.aplicadaAlCronograma = false;
+
+if (
+  registroOriginal.decisionDocente !== "Aceptar" ||
+  registroOriginal.aplicadaAlCronograma !== false ||
+  JSON.stringify(respaldoSinCambios) !==
+    JSON.stringify(respaldoOriginal) ||
+  JSON.stringify(registroSinCambios) !==
+    JSON.stringify(registroOriginal)
+) {
+  console.error(
+    "La operación contiene modificaciones adicionales."
+  );
+  return false;
+}
+
+    
+const cronogramaOriginal174 =
+  respaldoOriginal.datosGuia?.cronograma;
+
+const cronogramaAdaptado174 =
+  respaldo.datosGuia?.cronograma;
+
+const propuesta174 =
+  registroOriginal.propuestaAdaptacion;
+
+const semana174 = Number(operacion.semana);
+const clase174 = Number(operacion.clase);
+const indice174 =
+  propuesta174?.indiceActividadSeleccionada;
+
+if (
+  !Array.isArray(cronogramaOriginal174) ||
+  !Array.isArray(cronogramaAdaptado174) ||
+  !Number.isInteger(indice174) ||
+  indice174 < 0 ||
+  !Number.isInteger(semana174) ||
+  !Number.isInteger(clase174) ||
+  semana174 !==
+    Number(registroOriginal.evaluacion?.semana) ||
+  clase174 !==
+    Number(registroOriginal.evaluacion?.claseAplicacion)
+) {
+  return false;
+}
+
+    
+
+const copiaEsperadaInstrumentos174 =
+  actualizarActividadEnCronogramaInstrumentos(
+    cronogramaOriginalInstrumentos174,
+    cronogramaOriginal174,
+    cronogramaAdaptado174,
+    semana174,
+    clase174,
+    indice174
+  );
+
+
+if (
+  !copiaEsperadaInstrumentos174 ||
+  JSON.stringify(copiaEsperadaInstrumentos174) !==
+    JSON.stringify(cronogramaAdaptadoInstrumentos174)
+) {
+  console.error(
+    "La copia de Instrumentos no coincide " +
+    "con la actualización evaluativa esperada."
+  );
+  return false;
+}
+
+
+const copiaOriginal174 =
+  structuredClone(cronogramaOriginal174);
+
+const copiaAdaptada174 =
+  structuredClone(cronogramaAdaptado174);
+
+const buscarClase174 = cronograma => {
+  const semanas = cronograma.filter(
+    item => Number(item.semana) === semana174
+  );
+
+  if (semanas.length !== 1) return null;
+
+  const clases = semanas[0].propuesta?.clases?.filter(
+    item => Number(item.clase) === clase174
+  );
+
+  return clases?.length === 1 ? clases[0] : null;
+};
+
+const actividadOriginal174 =
+  buscarClase174(copiaOriginal174)
+    ?.metodologiasActividades?.[indice174];
+
+const actividadAdaptada174 =
+  buscarClase174(copiaAdaptada174)
+    ?.metodologiasActividades?.[indice174];
+
+if (!actividadOriginal174 || !actividadAdaptada174) {
+  return false;
+}
+
+const valoresEsperados174 = {
+  actividadFormativa: propuesta174.actividadAdaptada,
+  metodologia: propuesta174.metodologia,
+  explicacionMetodologia:
+    propuesta174.mediacionDocenteAdaptada,
+  codigosREA: propuesta174.codigosREA
+};
+
+for (const campo of Object.keys(valoresEsperados174)) {
+  if (
+    JSON.stringify(actividadAdaptada174[campo]) !==
+    JSON.stringify(valoresEsperados174[campo])
+  ) {
+    console.error(
+      "La actividad no coincide con la propuesta aprobada."
+    );
+    return false;
+  }
+
+  actividadAdaptada174[campo] =
+    structuredClone(actividadOriginal174[campo]);
+}
+
+if (
+  JSON.stringify(copiaOriginal174) !==
+  JSON.stringify(copiaAdaptada174)
+) {
+  console.error(
+    "Existen cambios fuera de la actividad autorizada."
+  );
+  return false;
+}
+
+
+    return (
+      Array.isArray(respaldo.datosGuia?.cronograma) &&
+      registro.aplicadaAlCronograma === true &&
+      leerV2(
+        operacion.claveRespaldo
+      ) === operacion.respaldoAdaptado &&
+      leerV2(
+        operacion.claveRegistro
+      ) === operacion.registroAplicado
+    );
+  } catch (error) {
+    return false;
+  }
+}
+
+    
+async function cerrarSincronizacionEvaluativaCompletada(
+  confirmarCierre = false
+) {
+  if (confirmarCierre !== true) {
+    console.warn("Cierre no autorizado.");
+    return false;
+  }
+
+  if (!verificarFinalizacionSincronizacionEvaluativa()) {
+    console.error(
+      "La sincronización no está completamente validada."
+    );
+    return false;
+  }
+
+  const claveRecuperacion =
+    "recuperacionSincronizacionEvaluativa";
+
+  const contenidoOriginal =
+    leerV2(claveRecuperacion);
+
+  if (contenidoOriginal === null) {
+    return false;
+  }
+
+  try {
+    const operacion = JSON.parse(contenidoOriginal);
+
+    const respaldo = JSON.parse(
+      operacion.respaldoAdaptado
+    );
+
+    const cronogramaAdaptado =
+      respaldo.datosGuia.cronograma;
+
+    const cronogramaMemoria =
+      JSON.stringify(datosPaso1.cronograma);
+
+    const cronogramaOriginal = JSON.stringify(
+      JSON.parse(
+        operacion.respaldoOriginal
+      ).datosGuia.cronograma
+    );
+
+    const cronogramaNuevo =
+      JSON.stringify(cronogramaAdaptado);
+
+    if (
+      cronogramaMemoria !== cronogramaOriginal &&
+      cronogramaMemoria !== cronogramaNuevo
+    ) {
+      console.error(
+        "El cronograma en memoria contiene otros cambios."
+      );
+      return false;
+    }
+
+    if (
+      leerV2(claveRecuperacion) !==
+        contenidoOriginal ||
+      leerV2(operacion.claveRespaldo) !==
+        operacion.respaldoAdaptado ||
+      leerV2(operacion.claveRegistro) !==
+        operacion.registroAplicado
+    ) {
+      return false;
+    }
+
+    await confirmarV2([[claveRecuperacion,null]]);
+    datosPaso1 = respaldo.datosGuia;
+
+    console.log(
+      "Sincronización completada y recuperación cerrada."
+    );
+
+    return true;
+  } catch (error) {
+    console.error(
+      "Error al cerrar la sincronización:",
+      error
+    );
+    return false;
+  }
+}
+
+    
+async function restaurarSincronizacionEvaluativaInterrumpida(
+  confirmarRestauracion = false
+) {
+  if (confirmarRestauracion !== true) {
+    console.warn("Restauración no autorizada.");
+    return false;
+  }
+
+  const claveRecuperacion =
+    "recuperacionSincronizacionEvaluativa";
+
+  const diagnostico =
+    diagnosticarRecuperacionEvaluativa();
+
+  
+if (
+  diagnostico.estado !== "pendiente" &&
+  diagnostico.estado !== "respaldo_actualizado" &&
+  diagnostico.estado !== "registro_actualizado"
+) {
+  console.error(
+    "No existe una sincronización pendiente o parcial recuperable."
+  );
+  return false;
+}
+
+
+ 
+let operacion;
+let contenidoRecuperacionOriginal;
+
+try {
+  contenidoRecuperacionOriginal =
+    leerV2(claveRecuperacion);
+
+  if (contenidoRecuperacionOriginal === null) {
+    console.error(
+      "No existe un registro de recuperación."
+    );
+    return false;
+  }
+
+  operacion = JSON.parse(
+    contenidoRecuperacionOriginal
+  );
+
+
+    if (
+      operacion.version !== 1 ||
+      operacion.tipo !==
+        "sincronizacionAdaptacionEvaluativa" ||
+      operacion.estado !== "preparada" ||
+      operacion.claveRespaldo !==
+        "respaldoGuiaDocente" ||
+      typeof operacion.claveRegistro !== "string" ||
+      !operacion.claveRegistro.startsWith(
+        "adaptacionEvaluativaAprobada:"
+      )
+    ) {
+      return false;
+    }
+
+const camposJSON = [
+  "respaldoOriginal",
+  "respaldoAdaptado",
+  "registroOriginal",
+  "registroAplicado"
+];
+
+if (
+  !camposJSON.every(
+    campo => typeof operacion[campo] === "string"
+  )
+) {
+  console.error(
+    "El registro de recuperación está incompleto."
+  );
+  return false;
+}
+
+const respaldoOriginalValidado = JSON.parse(
+  operacion.respaldoOriginal
+);
+
+const respaldoAdaptadoValidado = JSON.parse(
+  operacion.respaldoAdaptado
+);
+
+const registroOriginalValidado = JSON.parse(
+  operacion.registroOriginal
+);
+
+const registroAplicadoValidado = JSON.parse(
+  operacion.registroAplicado
+);
+
+if (
+  !Array.isArray(
+    respaldoOriginalValidado.datosGuia?.cronograma
+  ) ||
+  !Array.isArray(
+    respaldoAdaptadoValidado.datosGuia?.cronograma
+  ) ||
+  registroOriginalValidado.decisionDocente !== "Aceptar" ||
+  registroOriginalValidado.aplicadaAlCronograma !== false ||
+  registroAplicadoValidado.aplicadaAlCronograma !== true ||
+  Number(operacion.semana) !==
+    Number(registroOriginalValidado.evaluacion?.semana) ||
+  Number(operacion.clase) !==
+    Number(
+      registroOriginalValidado.evaluacion?.claseAplicacion
+    )
+) {
+  console.error(
+    "El registro de recuperación no supera la validación."
+  );
+  return false;
+}
+
+
+const respaldoSinCambio165 = structuredClone(
+  respaldoAdaptadoValidado
+);
+
+respaldoSinCambio165.datosGuia.cronograma =
+  structuredClone(
+    respaldoOriginalValidado.datosGuia.cronograma
+  );
+
+const registroSinCambio165 = structuredClone(
+  registroAplicadoValidado
+);
+
+registroSinCambio165.aplicadaAlCronograma = false;
+
+if (
+  JSON.stringify(respaldoSinCambio165) !==
+    JSON.stringify(respaldoOriginalValidado) ||
+  JSON.stringify(registroSinCambio165) !==
+    JSON.stringify(registroOriginalValidado)
+) {
+  console.error(
+    "Las versiones de recuperación contienen " +
+    "modificaciones adicionales no autorizadas."
+  );
+  return false;
+}
+
+    
+const cronogramaOriginal166 =
+  respaldoOriginalValidado.datosGuia.cronograma;
+
+const cronogramaAdaptado166 =
+  respaldoAdaptadoValidado.datosGuia.cronograma;
+
+const propuesta166 =
+  registroOriginalValidado.propuestaAdaptacion;
+
+const semana166 = Number(operacion.semana);
+const clase166 = Number(operacion.clase);
+const indice166 = propuesta166?.indiceActividadSeleccionada;
+
+const copiaOriginal166 = structuredClone(
+  cronogramaOriginal166
+);
+
+const copiaAdaptada166 = structuredClone(
+  cronogramaAdaptado166
+);
+
+const buscarClase166 = cronograma => {
+  const semanas = cronograma.filter(
+    item => Number(item.semana) === semana166
+  );
+
+  if (semanas.length !== 1) return null;
+
+  const clases = semanas[0].propuesta?.clases?.filter(
+    item => Number(item.clase) === clase166
+  );
+
+  return clases?.length === 1 ? clases[0] : null;
+};
+
+const actividadOriginal166 =
+  buscarClase166(copiaOriginal166)
+    ?.metodologiasActividades?.[indice166];
+
+const actividadAdaptada166 =
+  buscarClase166(copiaAdaptada166)
+    ?.metodologiasActividades?.[indice166];
+
+if (
+  !Number.isInteger(indice166) ||
+  !actividadOriginal166 ||
+  !actividadAdaptada166
+) {
+  console.error(
+    "No se encontró una actividad evaluativa válida."
+  );
+  return false;
+}
+
+const valoresEsperados166 = {
+  actividadFormativa: propuesta166.actividadAdaptada,
+  metodologia: propuesta166.metodologia,
+  explicacionMetodologia:
+    propuesta166.mediacionDocenteAdaptada,
+  codigosREA: propuesta166.codigosREA
+};
+
+for (const campo of Object.keys(valoresEsperados166)) {
+  if (
+    JSON.stringify(actividadAdaptada166[campo]) !==
+    JSON.stringify(valoresEsperados166[campo])
+  ) {
+    console.error(
+      "La actividad no coincide con la propuesta aprobada."
+    );
+    return false;
+  }
+
+  actividadAdaptada166[campo] = structuredClone(
+    actividadOriginal166[campo]
+  );
+}
+
+if (
+  JSON.stringify(copiaOriginal166) !==
+  JSON.stringify(copiaAdaptada166)
+) {
+  console.error(
+    "Se detectaron cambios fuera de la actividad autorizada."
+  );
+  return false;
+}
+
+    
+    const claveRespaldo = operacion.claveRespaldo;
+    const claveRegistro = operacion.claveRegistro;
+
+    const respaldoActual = leerV2(
+      claveRespaldo
+    );
+
+    
+const cronogramaEnMemoria168 = JSON.stringify(
+  datosPaso1.cronograma
+);
+
+const cronogramaOriginal168 = JSON.stringify(
+  respaldoOriginalValidado.datosGuia.cronograma
+);
+
+const cronogramaAdaptado168 = JSON.stringify(
+  respaldoAdaptadoValidado.datosGuia.cronograma
+);
+
+if (
+  cronogramaEnMemoria168 !== cronogramaOriginal168 &&
+  cronogramaEnMemoria168 !== cronogramaAdaptado168
+) {
+  console.error(
+    "El cronograma en memoria contiene cambios " +
+    "ajenos a la sincronización. Restauración bloqueada."
+  );
+  return false;
+}
+
+
+    const registroActual = leerV2(
+      claveRegistro
+    );
+
+    const respaldoValido =
+      respaldoActual === operacion.respaldoOriginal ||
+      respaldoActual === operacion.respaldoAdaptado;
+
+    const registroValido =
+      registroActual === operacion.registroOriginal ||
+      registroActual === operacion.registroAplicado;
+
+    if (!respaldoValido || !registroValido) {
+      console.error(
+        "Los datos no coinciden con la recuperación."
+      );
+      return false;
+    }
+
+  
+if (
+  leerV2(claveRecuperacion) !==
+    contenidoRecuperacionOriginal
+) {
+  console.error(
+    "El registro de recuperación cambió. " +
+    "Restauración cancelada."
+  );
+  return false;
+}
+
+
+    await confirmarV2([
+      [claveRespaldo, JSON.parse(operacion.respaldoOriginal)],
+      [claveRegistro, JSON.parse(operacion.registroOriginal)],
+      [claveRecuperacion,null]
+    ]);
+    datosPaso1 = JSON.parse(operacion.respaldoOriginal).datosGuia;
+
+console.log(
+  "Sincronización restaurada correctamente."
+);
+
+
+    return true;
+  } catch (error) {
+    console.error(
+      "Error durante la restauración:",
+      error
+    );
+
+    return false;
+  }
+}
+
+   
+/* ==================================================
+PREPARAR DATOS PARA PROPUESTA DE ADAPTACION
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function prepararDatosAdaptacionEvaluaciones() {
+
+  const evaluaciones =
+    identificarEvaluacionesParaSincronizar();
+
+  return evaluaciones.map(evaluacion => {
+
+    const claseOriginal =
+      obtenerCopiaClaseParaSincronizacion(
+        evaluacion.semana,
+        evaluacion.claseAplicacion
+      );
+
+    
+    if (!claseOriginal) {
+      return null;
+    }
+
+    const actividadesRelacionadas =
+      identificarActividadesRelacionadasEvaluacion(
+        evaluacion,
+        claseOriginal
+      );
+
+    return {
+
+      evaluacion: JSON.parse(
+        JSON.stringify(evaluacion)
+      ),
+
+      
+      claseOriginal: claseOriginal,
+
+      actividadesRelacionadas: actividadesRelacionadas,
+
+      clasePropuesta: JSON.parse(
+
+        JSON.stringify(claseOriginal)
+      ),
+
+      estado: "Pendiente de propuesta"
+    };
+
+  }).filter(item => item !== null);
+
+}
+
+    
+/* ==================================================
+IDENTIFICAR ACTIVIDADES RELACIONADAS CON LA EVALUACION
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function identificarActividadesRelacionadasEvaluacion(
+  evaluacion,
+  clase
+) {
+
+  const actividades =
+    Array.isArray(clase?.metodologiasActividades)
+      ? clase.metodologiasActividades
+      : [];
+
+  const normalizar = texto =>
+    String(texto || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const palabrasEvaluacion =
+    new Set(
+      normalizar(evaluacion?.tecnica)
+        .split(" ")
+        .filter(palabra => palabra.length >= 5)
+    );
+
+  return actividades
+    .map((actividad, indice) => {
+
+      const descripcion = normalizar(
+        [
+          actividad.metodologia,
+          actividad.actividadFormativa
+        ].join(" ")
+      );
+
+      const coincidencias =
+        [...palabrasEvaluacion].filter(
+          palabra =>
+            descripcion.split(" ").includes(palabra)
+        );
+
+      return {
+        indice,
+        metodologia: actividad.metodologia || "",
+        actividadFormativa:
+          actividad.actividadFormativa || "",
+        coincidencias,
+        cantidadCoincidencias: coincidencias.length
+      };
+
+    })
+    .filter(item => item.cantidadCoincidencias > 0)
+    .sort(
+      (a, b) =>
+        b.cantidadCoincidencias -
+        a.cantidadCoincidencias
+    );
+
+}
+
+
+/* ==================================================
+PREPARAR DECISION DOCENTE SOBRE ADAPTACION
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function prepararDecisionDocenteAdaptacion(
+  datosAdaptacion,
+  indiceActividadPropuesta
+) {
+
+  if (!datosAdaptacion) {
+    return null;
+  }
+
+  const claseOriginal = datosAdaptacion.claseOriginal;
+
+  const actividades =
+    Array.isArray(claseOriginal?.metodologiasActividades)
+      ? claseOriginal.metodologiasActividades
+      : [];
+
+  const indice = Number(indiceActividadPropuesta);
+
+  const indiceValido =
+    Number.isInteger(indice) &&
+    indice >= 0 &&
+    indice < actividades.length;
+
+  return {
+    evaluacion: JSON.parse(
+      JSON.stringify(datosAdaptacion.evaluacion)
+    ),
+
+    indiceActividadPropuesta:
+      indiceValido ? indice : null,
+
+    actividadOriginal:
+      indiceValido
+        ? JSON.parse(JSON.stringify(actividades[indice]))
+        : null,
+
+    propuestaAdaptacion: null,
+
+    decisionDocente: "Pendiente",
+
+    aplicadaAlCronograma: false
+  };
+
+}
+
+  
+/* ==================================================
+REGISTRAR DECISION DOCENTE SOBRE ADAPTACION
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function registrarDecisionDocenteAdaptacion(
+  registro,
+  decision
+) {
+
+  if (!registro) {
+    return null;
+  }
+
+  const decisionesPermitidas = [
+    "Aceptar",
+    "Rechazar",
+    "Editar"
+  ];
+
+  if (!decisionesPermitidas.includes(decision)) {
+    return null;
+  }
+
+  const registroActualizado =
+    JSON.parse(JSON.stringify(registro));
+
+  registroActualizado.decisionDocente = decision;
+
+  registroActualizado.aplicadaAlCronograma = false;
+
+  return registroActualizado;
+
+}
+
+    
+/* IDENTIFICADOR DE EVALUACIÓN PARA REGISTRO DOCENTE */
+
+function obtenerIdentificadorAdaptacion(registro) {
+
+  const evaluacion = registro?.evaluacion;
+
+  if (!evaluacion) {
+    return null;
+  }
+
+  const rubro = String(evaluacion.rubro || "").trim();
+  const semana = String(evaluacion.semana ?? "").trim();
+  const clase = String(evaluacion.claseAplicacion ?? "").trim();
+  const tecnica = String(evaluacion.tecnica || "").trim();
+
+  if (!rubro || !semana || !clase || !tecnica) {
+    return null;
+  }
+
+  
+return JSON.stringify([
+  String(datosPaso1?.configuracion?.codigoAsignatura || "").trim(),
+  String(datosPaso1?.fechaFinalizacion || "").trim(),
+  rubro,
+  semana,
+  clase,
+  tecnica
+]);
+
+
+}
+
+
+    
+/* ==================================================
+PREPARAR CONTEXTO PARA ADAPTACION ACADEMICA CON IA
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function prepararContextoIAAdaptacionEvaluacion(
+  datosAdaptacion
+) {
+
+  if (
+    !datosAdaptacion ||
+    !datosAdaptacion.evaluacion ||
+    !datosAdaptacion.claseOriginal
+  ) {
+    return null;
+  }
+
+  const copiar = valor =>
+    JSON.parse(JSON.stringify(valor));
+
+  return {
+    asignatura: copiar(
+      datosPaso1.configuracion || {}
+    ),
+
+    reaOficiales: copiar(
+      datosPaso1.programa?.reaOficiales || []
+    ),
+
+    bibliografiaOficial: copiar(
+      datosPaso1.programa?.bibliografia || []
+    ),
+
+    evaluacion: copiar(
+      datosAdaptacion.evaluacion
+    ),
+
+    claseOriginal: copiar(
+      datosAdaptacion.claseOriginal
+    ),
+
+    actividadesRelacionadas: copiar(
+      datosAdaptacion.actividadesRelacionadas || []
+    ),
+
+    instrucciones: {
+      conservarActividadesPreparatorias: true,
+      evitarDuplicaciones: true,
+      respetarREAOficiales: true,
+      conservarContenidoClase: true,
+      revisarMediacionDocente: true,
+      revisarRecursosMateriales: true,
+      revisarRecursosVirtuales: true,
+      revisarBibliografia: true,
+      requiereAprobacionDocente: true,
+      decisionesPermitidas: [
+        "Aceptar",
+        "Rechazar",
+        "Editar"
+      ]
+    }
+  };
+
+}
+
+    
+/* ==================================================
+SOLICITAR PROPUESTA DE ADAPTACION EVALUATIVA
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+async function solicitarPropuestaIAAdaptacionEvaluacion(
+  datosAdaptacion
+) {
+
+  const contexto =
+    prepararContextoIAAdaptacionEvaluacion(
+      datosAdaptacion
+    );
+
+  if (!contexto) {
+    throw new Error(
+      "No se pudo preparar el contexto de adaptación."
+    );
+  }
+
+  const respuesta = await fetch(
+    "https://guia-docente-unphu-api.jortega-cc4.workers.dev/generar-adaptacion-evaluacion",
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify(contexto)
+    }
+  );
+
+  let resultado;
+
+  try {
+
+    resultado = await respuesta.json();
+
+  } catch {
+
+    throw new Error(
+      "El servidor devolvió una respuesta no válida. " +
+      "Código HTTP: " + respuesta.status
+    );
+
+  }
+
+  if (
+    !respuesta.ok ||
+    resultado?.correcto !== true ||
+    !resultado.propuesta
+  ) {
+
+    throw new Error(
+      resultado?.error ||
+      "No fue posible generar la propuesta de adaptación."
+    );
+
+  }
+
+  return {
+    propuesta: resultado.propuesta,
+    decisionDocente: "Pendiente",
+    aplicadaAlCronograma: false
+  };
+
+}
+
+/* ==================================================
+PREPARAR SOLICITUD DE ADAPTACION EVALUATIVA
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+async function generarPropuestaAdaptacionEvaluacion(indiceEvaluacion) {
+
+  const datos =
+    prepararDatosAdaptacionEvaluaciones();
+
+  const indice = Number(indiceEvaluacion);
+
+  if (
+    !Number.isInteger(indice) ||
+    indice < 0 ||
+    indice >= datos.length
+  ) {
+    throw new Error(
+      "No se encontró la evaluación seleccionada."
+    );
+  }
+
+  const datosSeleccionados = datos[indice];
+
+  const resultado =
+    await solicitarPropuestaIAAdaptacionEvaluacion(
+      datosSeleccionados
+    );
+
+  return {
+    ...datosSeleccionados,
+    propuestaAdaptacion: resultado.propuesta,
+    decisionDocente: "Pendiente",
+    aplicadaAlCronograma: false
+  };
+
+}
+
+    /* ==================================================
+MOSTRAR PROPUESTA PARA REVISION DOCENTE
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+
+function prepararComparacionAdaptacionAprobada(registro) {
+
+  if (
+    !registro ||
+    registro.decisionDocente !== "Aceptar" ||
+    !registro.propuestaAdaptacion ||
+    !registro.claseOriginal
+  ) {
+    return null;
+  }
+
+  return {
+    evaluacion: JSON.parse(
+      JSON.stringify(registro.evaluacion)
+    ),
+
+    claseOriginal: JSON.parse(
+      JSON.stringify(registro.claseOriginal)
+    ),
+
+    propuestaAprobada: JSON.parse(
+      JSON.stringify(registro.propuestaAdaptacion)
+    ),
+
+    aplicadaAlCronograma: false
+  };
+}
+
+    
+function mostrarPropuestaRevisionDocente(registro) {
+
+  const panel = document.getElementById(
+    "panelRevisionAdaptacionEvaluacion"
+  );
+
+  if (!panel || !registro?.propuestaAdaptacion) {
+    return;
+  }
+
+  const propuesta = registro.propuestaAdaptacion;
+  
+const propuestaYaAprobada =
+  registro.decisionDocente === "Aceptar";
+
+const propuestaYaAplicada =
+  propuestaYaAprobada &&
+  registro.aplicadaAlCronograma === true;
+
+const comparacionAprobada =
+
+  propuestaYaAprobada
+    ? prepararComparacionAdaptacionAprobada(registro)
+    : null;
+
+  
+const actividadOriginalSeleccionada =
+  comparacionAprobada?.claseOriginal?.metodologiasActividades?.[
+    comparacionAprobada.propuestaAprobada.indiceActividadSeleccionada
+  ] || null;
+
+
+  if (comparacionAprobada) {
+
+   console.log(
+     "Actividad original seleccionada desde el cronograma:",
+       actividadOriginalSeleccionada
+    );
+    
+console.log(
+  "Campos disponibles en la clase original:",
+  Object.keys(comparacionAprobada.claseOriginal)
+);
+    
+  console.log(
+    "Comparación de adaptación aprobada:",
+    comparacionAprobada
+  );
+
+    console.log(
+  "Actividades originales de la clase:",
+  comparacionAprobada.claseOriginal.metodologiasActividades
+);
+ 
+console.log(
+  "Índice de la actividad seleccionada:",
+  comparacionAprobada.propuestaAprobada.indiceActividadSeleccionada
+);
+
+console.log(
+  "Actividades originales que deben conservarse:",
+  comparacionAprobada.claseOriginal.metodologiasActividades
+    .filter(
+      (_, indice) =>
+        indice !== comparacionAprobada.propuestaAprobada.indiceActividadSeleccionada
+    )
+);
+
+}
+  
+/* REA OFICIALES DISPONIBLES PARA LA ADAPTACIÓN */
+
+const reaOficialesAdaptacion =
+  datosPaso1?.programa?.reaOficiales || [];
+
+console.log(
+  "REA oficiales disponibles para validar la adaptación:",
+  reaOficialesAdaptacion
+);
+
+/* VALIDAR REA PROPUESTOS CONTRA EL PROGRAMA OFICIAL */
+
+const codigosREAOficiales = new Set(
+  reaOficialesAdaptacion.map(rea =>
+    String(rea.codigo || "").trim().toUpperCase()
+  )
+);
+
+const codigosREAPropuestos =
+  Array.isArray(propuesta.codigosREA)
+    ? propuesta.codigosREA
+    : [];
+
+const reaNoReconocidos = codigosREAPropuestos.filter(
+  codigo =>
+    !codigosREAOficiales.has(
+      String(codigo).trim().toUpperCase()
+    )
+);
+
+console.log(
+  "REA propuestos por la IA:",
+  codigosREAPropuestos
+);
+
+console.log(
+  "REA no reconocidos en el programa oficial:",
+  reaNoReconocidos
+);
+
+  const escaparHTML = valor =>
+    String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[caracter]));
+
+  panel.innerHTML = `
+    <section style="border:1px solid #ccc; padding:16px;">
+
+      <h3>Revisión docente de la adaptación evaluativa</h3>
+  
+<p>
+  <strong>Estado:</strong>
+  ${propuestaYaAprobada
+    ? "Propuesta aprobada por el docente"
+    : "Pendiente de aprobación docente"}
+</p>
+
+      <h4>Actividad original</h4>
+      <p>${escaparHTML(propuesta.actividadOriginal)}</p>
+
+      <h4>Actividad adaptada propuesta por la IA</h4>
+      <p>${escaparHTML(propuesta.actividadAdaptada)}</p>
+
+      <h4>Justificación de la selección</h4>
+      <p>${escaparHTML(propuesta.justificacionSeleccion)}</p>
+
+      <p>
+        <strong>Metodología:</strong>
+        ${escaparHTML(propuesta.metodologia)}
+      </p>
+
+      <p>
+        <strong>REA:</strong>
+        ${escaparHTML((propuesta.codigosREA || []).join(", "))}
+      </p>
+
+      <h4>Mediación docente propuesta</h4>
+<p>${escaparHTML(propuesta.mediacionDocenteAdaptada)}</p>
+
+<h4>Recursos materiales</h4>
+<ul>
+  ${(propuesta.recursosMateriales || [])
+    .map(recurso => `<li>${escaparHTML(recurso)}</li>`)
+    .join("")}
+</ul>
+
+<h4>Recursos virtuales</h4>
+
+<ul>
+  ${(propuesta.recursosVirtuales || [])
+    .filter(recurso => String(recurso || "").trim())
+    .map(recurso => `<li>${escaparHTML(recurso)}</li>`)
+    .join("") || "<li>No se registraron recursos virtuales.</li>"}
+</ul>
+
+<h4>Bibliografía</h4>
+<ul>
+  ${(propuesta.bibliografia || [])
+    .map(referencia => `<li>${escaparHTML(referencia)}</li>`)
+    .join("")}
+</ul>
+
+<h4>Explicación de los cambios</h4>
+
+<p>${escaparHTML(
+  propuestaYaAprobada
+    ? String(propuesta.explicacionCambios || "")
+        .replace(
+          /La propuesta no modifica el cronograma y queda pendiente de revisión y aprobación docente\./gi,
+          "La propuesta ha sido aprobada por el docente y todavía no se ha aplicado al cronograma."
+        )
+    : propuesta.explicacionCambios
+)}</p>
+
+${comparacionAprobada
+  ? `
+    <div
+      id="panelComparacionAdaptacionAprobada"
+      style="margin-top:25px; padding:15px; border:1px solid #ccc;"
+    >
+      <h3>Comparación de la adaptación aprobada</h3>
+
+      <p>
+        Vista previa de los cambios aprobados por el docente.
+        El cronograma original permanece sin modificaciones.
+      </p>
+
+
+<h4>Actividad original del cronograma</h4>
+
+<p>
+  ${escaparHTML(
+    actividadOriginalSeleccionada?.actividadFormativa ||
+    "No se encontró la actividad original seleccionada."
+  )}
+</p>
+
+<h4>Metodología original del cronograma</h4>
+
+<p>
+  ${escaparHTML(
+    actividadOriginalSeleccionada?.metodologia ||
+    "No se encontró la metodología original."
+  )}
+</p>
+
+
+<h4>REA originales del cronograma</h4>
+
+<p>
+  ${escaparHTML(
+    (actividadOriginalSeleccionada?.codigosREA || []).join(", ") ||
+    "No se encontraron REA originales."
+  )}
+</p>
+
+
+<h4>Mediación docente original del cronograma</h4>
+
+<p>
+  ${escaparHTML(
+    actividadOriginalSeleccionada?.explicacionMetodologia ||
+    "No se encontró la mediación docente original."
+  )}
+</p>
+
+<h4>Recursos materiales originales del cronograma</h4>
+
+<ul>
+  ${(comparacionAprobada.claseOriginal.recursosMateriales || [])
+    .map(recurso => `<li>${escaparHTML(recurso)}</li>`)
+    .join("") || "<li>No se registraron recursos materiales.</li>"}
+</ul>
+
+
+<h4>Recursos virtuales originales del cronograma</h4>
+
+<ul>
+  ${(comparacionAprobada.claseOriginal.recursosVirtuales || [])
+    .map(recurso => `<li>${escaparHTML(recurso)}</li>`)
+    .join("") || "<li>No se registraron recursos virtuales.</li>"}
+</ul>
+
+
+<h4>Bibliografía original del cronograma</h4>
+
+<ul>
+  ${(comparacionAprobada.claseOriginal.bibliografia || [])
+    .map(referencia => `<li>${escaparHTML(referencia)}</li>`)
+    .join("") || "<li>No se registró bibliografía.</li>"}
+</ul>
+
+<h4>Actividades originales que se conservarán</h4>
+
+<ul>
+  ${comparacionAprobada.claseOriginal.metodologiasActividades
+    .filter(
+      (_, indice) =>
+        indice !== comparacionAprobada.propuestaAprobada.indiceActividadSeleccionada
+    )
+    .map(actividad => `
+      <li>
+        <strong>${escaparHTML(actividad.metodologia || "")}</strong>:
+        ${escaparHTML(actividad.actividadFormativa || "")}
+        
+       <p>
+         <strong>REA que se conservarán:</strong>
+         ${escaparHTML((actividad.codigosREA || []).join(", "))}
+       </p>
+
+      </li>
+    `)
+    .join("") || "<li>No existen otras actividades en esta clase.</li>"}
+</ul>
+
+<h4>Actividad adaptada aprobada por el docente</h4>
+
+<p>
+  ${escaparHTML(
+    comparacionAprobada.propuestaAprobada.actividadAdaptada
+  )}
+</p>
+
+<h4>Metodología de la adaptación aprobada</h4>
+
+<p>
+  ${escaparHTML(
+    comparacionAprobada.propuestaAprobada.metodologia
+  )}
+</p>
+
+<h4>REA de la adaptación aprobada</h4>
+
+<p>
+  ${escaparHTML(
+    (comparacionAprobada.propuestaAprobada.codigosREA || [])
+      .join(", ")
+  )}
+</p>
+
+
+<h4>Mediación docente de la adaptación aprobada</h4>
+
+<p>
+  ${escaparHTML(
+    comparacionAprobada.propuestaAprobada.mediacionDocenteAdaptada
+  )}
+</p>
+
+
+<h4>Recursos materiales de la adaptación aprobada</h4>
+
+<ul>
+  ${(comparacionAprobada.propuestaAprobada.recursosMateriales || [])
+    .map(recurso => `<li>${escaparHTML(recurso)}</li>`)
+    .join("")}
+</ul>
+
+
+<h4>Recursos virtuales de la adaptación aprobada</h4>
+
+<ul>
+  ${(comparacionAprobada.propuestaAprobada.recursosVirtuales || [])
+    .filter(recurso => String(recurso || "").trim())
+    .map(recurso => `<li>${escaparHTML(recurso)}</li>`)
+    .join("") || "<li>No se registraron recursos virtuales.</li>"}
+</ul>
+
+<h4>Bibliografía de la adaptación aprobada</h4>
+
+<ul>
+  ${(comparacionAprobada.propuestaAprobada.bibliografia || [])
+    .map(referencia => `<li>${escaparHTML(referencia)}</li>`)
+    .join("")}
+</ul>
+
+      
+    </div>
+  `
+  : ""}
+      
+
+<p id="avisoEstadoAdaptacion">
+  <strong>Importante:</strong>
+  ${propuestaYaAplicada
+    ? "Adaptación aplicada correctamente al cronograma."
+    : propuestaYaAprobada
+      ? "Propuesta aprobada por el docente. Pendiente de aplicación al cronograma."
+      : "Esta propuesta no ha sido aprobada ni aplicada al cronograma."}
+</p>
+
+
+      <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+
+  <button
+    type="button"
+    id="btnAceptarAdaptacionEvaluacion"
+  >
+    Aceptar propuesta
+  </button>
+
+  <button
+    type="button"
+    id="btnEditarAdaptacionEvaluacion"
+  >
+    Editar propuesta
+  </button>
+
+  <button
+    type="button"
+    id="btnRechazarAdaptacionEvaluacion"
+  >
+    Rechazar propuesta
+  </button>
+  
+<button
+  type="button"
+  id="btnAplicarAdaptacionCronograma"
+  style="${propuestaYaAprobada && !propuestaYaAplicada
+    ? 'margin-left:10px;'
+    : 'display:none;'}"
+>
+  Aplicar adaptación al cronograma
+</button>
+
+
+</div>
+   
+    </section>
+  `;
+
+  if (propuestaYaAprobada) {
+    [
+      "btnAceptarAdaptacionEvaluacion",
+      "btnEditarAdaptacionEvaluacion",
+      "btnRechazarAdaptacionEvaluacion"
+    ].forEach(function(idBoton) {
+      const boton = panel.querySelector("#" + idBoton);
+
+      if (boton) {
+        boton.disabled = true;
+      }
+    });
+  }
+
+
+const botonAplicar = panel.querySelector(
+  "#btnAplicarAdaptacionCronograma"
+);
+
+if (botonAplicar && propuestaYaAprobada && !propuestaYaAplicada) {
+  botonAplicar.onclick = async function() {
+
+    const confirmar = confirm(
+      "¿Confirma que desea aplicar esta adaptación " +
+      "aprobada al cronograma?\n\n" +
+      "Se actualizará únicamente la actividad " +
+      "seleccionada y se conservarán las demás."
+    );
+
+    if (!confirmar) return;
+
+    botonAplicar.disabled = true;
+
+    const resultado =
+      await aplicarSincronizacionEvaluativaSegura(
+        registro,
+        true
+      );
+
+    if (resultado === true) {
+      alert(
+        "La adaptación se aplicó correctamente al cronograma."
+      );
+
+      mostrarPropuestaRevisionDocente({
+        ...registro,
+        aplicadaAlCronograma: true
+      });
+
+    } else {
+      alert(
+        "No se pudo aplicar la adaptación. " +
+        "Revise los mensajes de la consola."
+      );
+      botonAplicar.disabled = false;
+    }
+  };
+}
+
+  
+  const botonAceptar = document.getElementById(
+    "btnAceptarAdaptacionEvaluacion"
+  );
+
+  if (botonAceptar) {
+
+    botonAceptar.onclick = async function() {
+
+      const confirmar = confirm(
+        "¿Confirma que desea aceptar esta propuesta " +
+        "de adaptación evaluativa?\n\n" +
+        "Esta decisión todavía no modificará el cronograma."
+      );
+
+      if (!confirmar) {
+        return;
+      }
+
+      const registroActualizado =
+        registrarDecisionDocenteAdaptacion(
+          registro,
+          "Aceptar"
+        );
+
+      
+if (registroActualizado && registro.propuestaEditadaDocente) {
+  registroActualizado.propuestaAdaptacion =
+    JSON.parse(
+      JSON.stringify(registro.propuestaEditadaDocente)
+    );
+}
+
+
+      if (!registroActualizado) {
+        alert("No fue posible registrar la decisión docente.");
+        return;
+      }
+           
+const identificadorAdaptacion =
+  obtenerIdentificadorAdaptacion(registro);
+
+console.log(
+  "Identificador de adaptación aprobada:",
+  identificadorAdaptacion
+);
+
+
+if (!identificadorAdaptacion) {
+  alert("No fue posible identificar la adaptación.");
+  return;
+}
+
+try {
+  await guardarV2(
+    "adaptacionEvaluativaAprobada:" + identificadorAdaptacion,
+    JSON.stringify(registroActualizado)
+  );
+
+  console.log(
+    "Aprobación docente guardada en IndexedDB:",
+    identificadorAdaptacion
+  );
+} catch (error) {
+  console.error(
+    "Error al guardar la aprobación docente:",
+    error
+  );
+  alert("No fue posible guardar la aprobación docente.");
+  return;
+}
+      
+registro.decisionDocente = registroActualizado.decisionDocente;
+
+      
+mostrarPropuestaRevisionDocente(registroActualizado);
+
+   
+const avisoAprobacion = panel.querySelector(
+  "#avisoEstadoAdaptacion"
+);
+
+if (avisoAprobacion) {
+  avisoAprobacion.innerHTML =
+    "<strong>Importante:</strong> " +
+    "Propuesta aprobada por el docente. " +
+    "Todavía no se ha aplicado al cronograma.";
+}
+      
+      panel.querySelector("p").innerHTML =
+        "<strong>Estado:</strong> Propuesta aceptada por el docente";
+
+      botonAceptar.disabled = true;
+
+     
+      const botonRechazar = document.getElementById(
+        "btnRechazarAdaptacionEvaluacion"
+      );
+
+if (botonRechazar) {
+  botonRechazar.disabled = true;
+}
+
+const botonEditar = document.getElementById(
+  "btnEditarAdaptacionEvaluacion"
+);
+
+if (botonEditar) {
+  botonEditar.disabled = true;
+}
+
+      console.log(
+        "Propuesta aceptada por el docente:",
+        registroActualizado
+      );
+
+      alert(
+        "Propuesta aceptada correctamente. " +
+        "El cronograma todavía no ha sido modificado."
+      );
+
+    };
+
+  }
+
+   /* ==================================================
+INICIAR EDICIÓN DOCENTE DE LA PROPUESTA
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+const botonEditarPropuesta = document.getElementById(
+  "btnEditarAdaptacionEvaluacion"
+);
+
+if (botonEditarPropuesta) {
+
+  botonEditarPropuesta.onclick = function() {
+
+const propuestaEditable = JSON.parse(
+  JSON.stringify(
+    registro.propuestaEditadaDocente ||
+    registro.propuestaAdaptacion
+  )
+);
+
+  console.log(
+    "Copia de propuesta preparada para edición docente:",
+    propuestaEditable
+  );
+
+    const campoEdicionActividad = document.createElement("textarea");
+
+campoEdicionActividad.id = "campoEdicionActividadAdaptada";
+campoEdicionActividad.value =
+  propuestaEditable.actividadAdaptada || "";
+
+campoEdicionActividad.rows = 6;
+
+campoEdicionActividad.style.width = "100%";
+campoEdicionActividad.style.marginTop = "10px";
+
+const tituloEdicionActividad = document.createElement("h4");
+tituloEdicionActividad.textContent =
+  "Editar actividad adaptada propuesta por la IA";
+
+const contenedorEdicion = document.createElement("div");
+contenedorEdicion.id = "contenedorEdicionDocente";
+contenedorEdicion.style.marginTop = "20px";
+
+contenedorEdicion.appendChild(tituloEdicionActividad);
+contenedorEdicion.appendChild(campoEdicionActividad);
+
+    /* CAMPO EDITABLE: JUSTIFICACIÓN DE LA SELECCIÓN */
+
+const tituloEdicionJustificacion =
+  document.createElement("h4");
+
+tituloEdicionJustificacion.textContent =
+  "Editar justificación de la selección";
+
+const campoEdicionJustificacion =
+  document.createElement("textarea");
+
+campoEdicionJustificacion.id =
+  "campoEdicionJustificacionAdaptacion";
+
+campoEdicionJustificacion.value =
+  propuestaEditable.justificacionSeleccion || "";
+
+campoEdicionJustificacion.rows = 5;
+
+campoEdicionJustificacion.style.width = "100%";
+campoEdicionJustificacion.style.marginTop = "10px";
+
+contenedorEdicion.appendChild(
+  tituloEdicionJustificacion
+);
+
+contenedorEdicion.appendChild(
+  campoEdicionJustificacion
+);
+
+
+/* SELECTOR DE METODOLOGÍAS DEL MODELO EDUCATIVO UNPHU */
+
+const tituloEdicionMetodologia =
+  document.createElement("h4");
+
+tituloEdicionMetodologia.textContent =
+  "Seleccionar metodología de enseñanza";
+
+const metodologiasPermitidas = [
+  "Trabajo colaborativo",
+  "Intercambios orales",
+  "Diálogo socrático",
+  "Estudio de casos",
+  "Aprendizaje basado en problemas (ABP)",
+  "Aprendizaje basado en proyectos (ABProyectos)",
+  "Simulaciones",
+  "Dramatizaciones",
+  "Prácticas",
+  "Pasantías"
+];
+
+const campoEdicionMetodologia =
+  document.createElement("select");
+
+campoEdicionMetodologia.id =
+  "campoEdicionMetodologiaAdaptacion";
+
+campoEdicionMetodologia.style.width = "100%";
+campoEdicionMetodologia.style.padding = "10px";
+campoEdicionMetodologia.style.marginTop = "10px";
+
+const opcionInicial = document.createElement("option");
+opcionInicial.value = "";
+opcionInicial.textContent = "Seleccione una metodología";
+campoEdicionMetodologia.appendChild(opcionInicial);
+
+metodologiasPermitidas.forEach(nombre => {
+  const opcion = document.createElement("option");
+  opcion.value = nombre;
+  opcion.textContent = nombre;
+  campoEdicionMetodologia.appendChild(opcion);
+});
+
+const metodologiaActual =
+  String(propuestaEditable.metodologia || "").trim();
+
+if (metodologiasPermitidas.includes(metodologiaActual)) {
+  campoEdicionMetodologia.value = metodologiaActual;
+}
+
+contenedorEdicion.appendChild(
+  tituloEdicionMetodologia
+);
+
+contenedorEdicion.appendChild(
+  campoEdicionMetodologia
+);
+
+    
+/* BOTÓN PARA GUARDAR CAMBIOS DEL DOCENTE */
+
+const botonGuardarCambios = document.createElement("button");
+
+botonGuardarCambios.id = "btnGuardarCambiosAdaptacion";
+botonGuardarCambios.type = "button";
+botonGuardarCambios.textContent = "Guardar cambios";
+
+botonGuardarCambios.style.marginTop = "20px";
+botonGuardarCambios.style.marginRight = "10px";
+botonGuardarCambios.style.padding = "10px 18px";
+botonGuardarCambios.style.cursor = "pointer";
+
+contenedorEdicion.appendChild(botonGuardarCambios);
+
+    
+/* GUARDAR COPIA EDITADA POR EL DOCENTE */
+
+botonGuardarCambios.onclick = function() {
+
+  const actividadEditada =
+    campoEdicionActividad.value.trim();
+
+  const justificacionEditada =
+    campoEdicionJustificacion.value.trim();
+
+  const metodologiaEditada =
+    campoEdicionMetodologia.value;
+
+  if (
+    !actividadEditada ||
+    !justificacionEditada ||
+    !metodologiaEditada
+  ) {
+    alert("Complete los tres campos antes de guardar.");
+    return;
+  }
+
+  const propuestaEditada = {
+    ...propuestaEditable,
+    actividadAdaptada: actividadEditada,
+    justificacionSeleccion: justificacionEditada,
+    metodologia: metodologiaEditada
+  };
+
+  registro.propuestaEditadaDocente = propuestaEditada;
+
+  console.log(
+    "Propuesta editada por el docente:",
+    registro.propuestaEditadaDocente
+  );
+
+  alert(
+    "Cambios registrados en la sesión. " +
+    "La propuesta original y el cronograma no han sido modificados."
+  );
+
+};
+
+
+    
+const contenedorAnterior =
+  panel.querySelector("#contenedorEdicionDocente");
+
+if (contenedorAnterior) {
+  contenedorAnterior.remove();
+}
+
+panel.appendChild(contenedorEdicion);
+
+  alert(
+    "La propuesta está preparada para edición docente. " +
+    "El cronograma original permanece sin modificaciones."
+  );
+
+};
+
+}
+
+    const botonRechazar = document.getElementById(
+    "btnRechazarAdaptacionEvaluacion"
+  );
+
+  if (botonRechazar) {
+
+    botonRechazar.onclick = function() {
+
+      const confirmar = confirm(
+        "¿Confirma que desea rechazar esta propuesta " +
+        "de adaptación evaluativa?\n\n" +
+        "El cronograma no será modificado."
+      );
+
+      if (!confirmar) {
+        return;
+      }
+
+      const registroActualizado =
+        registrarDecisionDocenteAdaptacion(
+          registro,
+          "Rechazar"
+        );
+
+      if (!registroActualizado) {
+        alert("No fue posible registrar el rechazo.");
+        return;
+      }
+
+      panel.querySelector("p").innerHTML =
+        "<strong>Estado:</strong> Propuesta rechazada por el docente";
+
+      const aviso = panel.querySelector(
+        "#avisoEstadoAdaptacion"
+      );
+
+      if (aviso) {
+        aviso.innerHTML =
+          "<strong>Importante:</strong> " +
+          "Propuesta rechazada. No se ha aplicado al cronograma.";
+      }
+
+      botonRechazar.disabled = true;
+
+      const botonEditar = document.getElementById(
+        "btnEditarAdaptacionEvaluacion"
+      );
+
+      if (botonEditar) {
+        botonEditar.disabled = true;
+      }
+
+      const botonAceptar = document.getElementById(
+        "btnAceptarAdaptacionEvaluacion"
+      );
+
+      if (botonAceptar) {
+        botonAceptar.disabled = true;
+      }
+
+      console.log(
+        "Propuesta rechazada por el docente:",
+        registroActualizado
+      );
+
+      alert(
+        "Propuesta rechazada correctamente. " +
+        "El cronograma no ha sido modificado."
+      );
+
+    };
+
+  }
+
+}
+    
+/* ==================================================
+MOSTRAR CLASE ORIGINAL ANTES DE SU ADAPTACION
+SIN MODIFICAR EL CRONOGRAMA
+================================================== */
+
+function construirVistaClasesOriginalesEvaluacion() {
+
+  const datos =
+    prepararDatosAdaptacionEvaluaciones();
+
+  if (datos.length === 0) {
+    return "<p>No hay clases disponibles para revisar.</p>";
+  }
+
+  const escaparHTML = valor =>
+    String(valor ?? "").replace(
+      /[&<>"']/g,
+      caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[caracter]
+    );
+
+  return datos.map(item => {
+
+    const clase = item.claseOriginal;
+
+    const metodologias =
+      Array.isArray(clase.metodologiasActividades)
+        ? clase.metodologiasActividades
+        : [];
+
+    const actividades = metodologias.map(m => `
+      <li>
+        <strong>Metodología:</strong>
+        ${escaparHTML(m.metodologia)}
+        <p>
+          <strong>Actividad formativa:</strong>
+          ${escaparHTML(m.actividadFormativa)}
+        </p>
+      </li>
+    `).join("");
+
+    return `
+      <section style="margin:20px 0; padding:15px; border:1px solid #ccc;">
+        <h4>
+          Semana ${item.evaluacion.semana} -
+          Clase ${item.evaluacion.claseAplicacion}
+        </h4>
+
+        <p>
+          <strong>Evaluación:</strong>
+          ${escaparHTML(item.evaluacion.tecnica)}
+        </p>
+
+        <p>
+          <strong>Contenido original:</strong>
+          ${escaparHTML(clase.contenido)}
+        </p>
+
+        
+        <strong>Metodologías y actividades originales:</strong>
+        <ul>${actividades || "<li>No registradas</li>"}</ul>
+
+        <h4>Posibles actividades relacionadas con la evaluación</h4>
+
+        ${
+          item.actividadesRelacionadas.length > 0
+            ? `
+              <ul>
+                ${item.actividadesRelacionadas.map(relacion => `
+                  <li>
+                    <strong>Actividad ${relacion.indice + 1}:</strong>
+                    ${escaparHTML(relacion.actividadFormativa)}
+
+                    <p>
+                      <strong>Palabras coincidentes:</strong>
+                      ${escaparHTML(relacion.coincidencias.join(", "))}
+                    </p>
+                  </li>
+                `).join("")}
+              </ul>
+            `
+            : "<p>No se identificaron coincidencias textuales. Se requiere revisión académica.</p>"
+        }
+
+        <p>
+  <strong>Estado:</strong>
+ 
+${escaparHTML(
+  prepararResumenSincronizacionEvaluaciones()
+    .find(evaluacion =>
+      Number(evaluacion.semana) ===
+        Number(item.evaluacion?.semana) &&
+      Number(evaluacion.claseAplicacion) ===
+        Number(item.evaluacion?.claseAplicacion)
+    )?.estado || item.estado
+)}
+
+</p>
+      </section>
+    `;
+
+  }).join("");
+
+}
+  
+  
+/* ==================================================
+ACTUALIZAR CLASES AL CAMBIAR LA SEMANA
+DE UNA ACTIVIDAD EVALUATIVA
+================================================== */
+
+function actualizarClasesAplicacionEvaluacion(index) {
+
+  const fila =
+    document.getElementById(
+      `filaEvaluacion-${index}`
+    );
+
+  if (!fila) return;
+
+  const campoSemana =
+    fila.querySelector('input[type="number"]');
+
+  const selectorClase =
+    fila.querySelector(
+      `#claseAplicacion-${index}`
+    );
+
+  if (!campoSemana || !selectorClase) return;
+
+  const semana =
+    Number(campoSemana.value);
+
+  const clases =
+    obtenerClasesDisponiblesEvaluacion(semana);
+
+  selectorClase.innerHTML = "";
+
+  const opcionInicial =
+    document.createElement("option");
+
+  opcionInicial.value = "";
+  opcionInicial.textContent = "Seleccione una clase";
+
+  selectorClase.appendChild(opcionInicial);
+
+  clases.forEach(item => {
+
+    const opcion =
+      document.createElement("option");
+
+    opcion.value = String(item.clase);
+    opcion.textContent = `Clase ${item.clase}`;
+
+    selectorClase.appendChild(opcion);
+
+  });
+
+  selectorClase.value = "";
+
+}
+  
+    
+/* ==================================================
+IDENTIFICAR COMPONENTE EXTERNO TP
+================================================== */
+
+function esComponenteTP(rubro) {
+
+  if (!rubro) return false;
+
+  return String(rubro.nombre || "")
+    .trim()
+    .toUpperCase() === "TP";
+
+}
+
+    
+function obtenerPrimerRubroEvaluacion(){
+
+  if (
+    !datosPaso1.evaluacion ||
+    !Array.isArray(datosPaso1.evaluacion.rubros) ||
+    datosPaso1.evaluacion.rubros.length === 0
+  ) {
+    return null;
+  }
+
+  return datosPaso1.evaluacion.rubros[0];
+
+}
+
+    
+/* ==================================================
+REGISTRAR TP COMO COMPONENTE EXTERNO
+================================================== */
+
+async function registrarTPExterno(rubro) {
+
+  if (!esComponenteTP(rubro)) return false;
+
+  datosPaso1.sistemaEvaluacion =
+    datosPaso1.sistemaEvaluacion || {};
+
+  const aceptados =
+    datosPaso1.sistemaEvaluacion.rubrosAceptados =
+      datosPaso1.sistemaEvaluacion.rubrosAceptados || [];
+
+  const yaRegistrado = aceptados.some(
+    item => item.rubro === rubro.nombre
+  );
+
+  if (yaRegistrado) return true;
+
+  aceptados.push({
+    rubro: rubro.nombre,
+    pesoTotal: Number(rubro.peso),
+    actividades: [],
+    componenteExterno: true
+  });
+
+  datosPaso1.sistemaEvaluacion.propuestaActual = null;
+
+  const respaldo = JSON.parse(
+    leerV2("respaldoGuiaDocente")
+  );
+
+  respaldo.datosGuia = datosPaso1;
+
+  await guardarV2(
+    "respaldoGuiaDocente",
+    JSON.stringify(respaldo)
+  );
+
+  return true;
+}
+
+
+function obtenerSiguienteRubroEvaluacion(){
+
+  if(
+    !datosPaso1.evaluacion ||
+    !Array.isArray(datosPaso1.evaluacion.rubros)
+  ){
+    return null;
+  }
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  const indiceSiguiente =
+    rubrosAceptados.length;
+
+  return (
+    datosPaso1.evaluacion.rubros[indiceSiguiente] ||
+    null
+  );
+
+}
+
+function obtenerRubroAnteriorEvaluacion(){
+
+  if(
+    !datosPaso1.evaluacion ||
+    !Array.isArray(datosPaso1.evaluacion.rubros)
+  ){
+    return null;
+  }
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  const indiceSiguiente =
+    rubrosAceptados.length;
+
+  if(indiceSiguiente === 0){
+    return null;
+  }
+
+  return (
+    datosPaso1.evaluacion.rubros[indiceSiguiente - 1] ||
+    null
+  );
+
+}
+
+function prepararSiguienteRubroEvaluacion(){
+
+  const rubro =
+    obtenerSiguienteRubroEvaluacion();
+
+  if(!rubro){
+    return null;
+  }
+
+  const rubroAnterior =
+    obtenerRubroAnteriorEvaluacion();
+
+  return prepararPeriodoEvaluativo(
+    rubro,
+    rubroAnterior
+  );
+
+}
+    
+function prepararPeriodoEvaluativo(rubro, rubroAnterior = null){
+
+const todasLasActividades =
+  prepararActividadesCronograma();
+
+const esRubroUnico =
+  datosPaso1.evaluacion?.rubros?.length === 1 &&
+  String(rubro.nombre || "")
+    .trim()
+    .toLowerCase() === "rubro único";
+
+let semanaInicio;
+let semanaFin;
+
+if(esRubroUnico){
+
+  semanaInicio = 1;
+
+  semanaFin =
+    todasLasActividades.reduce(
+      (ultimaSemana, actividad) =>
+        Math.max(
+          ultimaSemana,
+          Number(actividad.semana || 0)
+        ),
+      0
+    );
+
+
+} else {
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const indiceActual =
+    rubrosConfigurados.findIndex(
+      item => item.nombre === rubro.nombre
+    );
+
+  let rubroReferencia = null;
+
+  for (let i = indiceActual - 1; i >= 0; i--) {
+
+    const candidato = rubrosConfigurados[i];
+
+    if (esComponenteTP(candidato)) {
+      continue;
+    }
+
+    rubroReferencia = candidato;
+    break;
+  }
+
+  semanaInicio = rubroReferencia
+    ? Number(rubroReferencia.semana) + 1
+    : 1;
+
+  semanaFin = Number(rubro.semana);
+
+}
+
+
+const actividades =
+  todasLasActividades.filter(
+    actividad =>
+      Number(actividad.semana) >= semanaInicio &&
+      Number(actividad.semana) <= semanaFin
+  );
+
+  return {
+    rubro: rubro.nombre,
+    peso: Number(rubro.peso),
+    semanaInicio: semanaInicio,
+    semanaFin: semanaFin,
+    actividades: actividades
+  };
+
+}
+
+function prepararContextoIAEvaluacion(rubro, rubroAnterior = null){
+
+  const periodo =
+    prepararPeriodoEvaluativo(
+      rubro,
+      rubroAnterior
+    );
+
+  return {
+
+    asignatura: {
+      configuracion:
+        datosPaso1.configuracion || {}
+    },
+
+    rubro: {
+      nombre: periodo.rubro,
+      pesoFijo: periodo.peso,
+      semanaInicio: periodo.semanaInicio,
+      semanaCierre: periodo.semanaFin
+    },
+
+    reaOficiales:
+      datosPaso1.programa?.reaOficiales || [],
+
+    actividadesCronograma:
+      periodo.actividades
+
+  };
+
+}
+
+function prepararDatosInstrumentosEvaluacion(){
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  if(
+    rubrosConfigurados.length === 0 ||
+    rubrosAceptados.length !== rubrosConfigurados.length
+  ){
+    return null;
+  }
+
+  return {
+
+    asignatura: {
+      codigo:
+        datosPaso1.configuracion?.codigoAsignatura || "",
+
+      nombre:
+        datosPaso1.configuracion?.nombreAsignatura || ""
+    },
+
+    reaOficiales:
+      datosPaso1.programa?.reaOficiales || [],
+
+    cronograma:
+      datosPaso1.cronograma || [],
+
+    sistemaEvaluacion: {
+      rubrosAceptados:
+        JSON.parse(
+          JSON.stringify(rubrosAceptados)
+        )
+    }
+
+  };
+
+}
+    
+function mostrarTablaEvaluacion(propuesta){
+
+  const contenedor =
+    document.getElementById(
+      "contenidoSistemaEvaluacion"
+    );
+
+  if(
+    !propuesta ||
+    !Array.isArray(propuesta.actividades)
+  ){
+    contenedor.innerHTML =
+      "<p>No se recibió una propuesta de evaluación válida.</p>";
+    return;
+  }
+
+  propuestaEvaluacionActual = propuesta;
+
+const totalActual =
+  propuesta.actividades.reduce(
+    (total, actividad) =>
+      total + Number(actividad.valor || 0),
+    0
+  );
+
+const totalCorrecto =
+  totalActual === Number(propuesta.pesoTotal);
+
+const diferencia =
+  totalActual - Number(propuesta.pesoTotal);
+
+  let mensajeTotal = "";
+
+if(totalCorrecto){
+
+  mensajeTotal = `
+    <div style="margin-top:12px;">
+      <strong>
+        ✓ Total asignado:
+        ${totalActual} de ${propuesta.pesoTotal} puntos.
+      </strong>
+    </div>
+  `;
+
+} else if(diferencia > 0){
+
+  mensajeTotal = `
+    <div
+      style="
+        margin-top:12px;
+        padding:10px;
+        border:1px solid #999;
+      "
+    >
+      <strong>
+        Total actual:
+        ${totalActual} de ${propuesta.pesoTotal} puntos.
+      </strong>
+
+      <br><br>
+
+      El valor máximo de ${propuesta.rubro}
+      es ${propuesta.pesoTotal} puntos.
+      Debe modificar el valor de una o más
+      actividades evaluativas hasta que la suma
+      sea exactamente ${propuesta.pesoTotal} puntos.
+
+      <br><br>
+
+      <strong>
+        Debe redistribuir ${diferencia} punto(s).
+      </strong>
+    </div>
+  `;
+
+} else {
+
+  mensajeTotal = `
+    <div
+      style="
+        margin-top:12px;
+        padding:10px;
+        border:1px solid #999;
+      "
+    >
+      <strong>
+        Total actual:
+        ${totalActual} de ${propuesta.pesoTotal} puntos.
+      </strong>
+
+      <br><br>
+
+      Faltan ${Math.abs(diferencia)} punto(s)
+      por asignar para completar ${propuesta.rubro}.
+    </div>
+  `;
+
+}
+
+let filas = "";
+
+ propuesta.actividades.forEach((actividad, index) => {
+
+    const rea =
+      Array.isArray(actividad.codigosREA)
+        ? actividad.codigosREA.join(", ")
+        : "";
+
+    const instrumentos =
+      Array.isArray(actividad.instrumentos)
+        ? actividad.instrumentos.join(", ")
+        : "";
+
+    filas += `
+  <tr>
+    <td>${actividad.semana}</td>
+    <td>${actividad.tecnica || ""}</td>
+    <td>${rea}</td>
+    <td>${actividad.tipo || ""}</td>
+    <td>${instrumentos}</td>
+    <td>${actividad.valor ?? 0}</td>
+    
+    
+    <td style="text-align:center; vertical-align:middle;">
+      <div style="
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:center;
+        gap:5px;
+      ">
+        <button
+          type="button"
+          onclick="editarActividadEvaluacion(${index})"
+          style="
+            width:80px;
+            padding:5px 8px;
+            cursor:pointer;
+          "
+        >
+          Editar
+        </button>
+
+        
+${(
+  String(actividad.tipo || "").trim().toUpperCase() === "D" ||
+  String(actividad.tecnica || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .includes("prueba diagnostica")
+) ? "" : `
+  <button
+    type="button"
+    onclick="eliminarActividadEvaluacion(${index})"
+    style="
+      margin:5px auto 0;
+      display:block;
+      color:#b42318;
+      border:1px solid #b42318;
+      border-radius:4px;
+      padding:3px 8px;
+      cursor:pointer;
+    "
+  >
+    Eliminar
+  </button>
+`}
+
+      </div>
+    </td>
+
+
+  </tr>
+`;
+
+  });
+
+  filas += `
+    <tr>
+      <td colspan="6">
+        <strong>${propuesta.rubro}</strong>
+      </td>
+      <td>
+        <strong>${propuesta.pesoTotal}</strong>
+      </td>
+      
+      <td></td>
+      
+    </tr>
+  `;
+
+  contenedor.innerHTML = `
+    <h3>${propuesta.rubro}</h3>
+
+    <table border="1" cellspacing="0" cellpadding="8">
+      <thead>
+        <tr>
+          <th>Semana</th>
+          <th>Técnica</th>
+          <th>REA(s)</th>
+          <th>Tipo (D, F o S)</th>
+          <th>Instrumento(s)</th>
+          <th>Valor</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${filas}
+      </tbody>
+        </table>
+
+        ${mensajeTotal}
+
+<div style="margin-top:15px;">
+  <button
+    type="button"
+    onclick="agregarActividadEvaluacion()"
+  >
+    + Agregar técnica de evaluación
+  </button>
+
+<button
+  type="button"
+  onclick="regenerarRubroEvaluacion()"
+  style="margin-left:10px;"
+>
+  Regenerar con IA
+</button>
+
+  <button
+    type="button"
+    onclick="aceptarRubroEvaluacion()"
+    ${totalCorrecto ? "" : "disabled"}
+    style="margin-left:10px;"
+  >
+    Aceptar ${propuesta.rubro}
+  </button>
+</div>
+  `;
+
+}
+
+function regenerarRubroEvaluacion(){
+
+  if(
+    !propuestaEvaluacionActual ||
+    !propuestaEvaluacionActual.rubro
+  ){
+    return;
+  }
+
+  const nombreRubro =
+    propuestaEvaluacionActual.rubro;
+
+  const rubroActual =
+    datosPaso1.evaluacion?.rubros?.find(
+      rubro =>
+        rubro.nombre === nombreRubro
+    );
+
+  if(!rubroActual){
+    alert(
+      "No se encontró la configuración del rubro actual."
+    );
+    return;
+  }
+
+  const confirmar =
+    confirm(
+      "Se generará una nueva propuesta para " +
+      nombreRubro +
+      ".\n\n" +
+      "La propuesta actual será sustituida. " +
+      "Los rubros aceptados anteriormente no serán modificados.\n\n" +
+      "¿Desea continuar?"
+    );
+
+  if(!confirmar){
+    return;
+  }
+
+  generarRubroEvaluacion(
+    rubroActual
+  );
+
+}
+    
+async function aceptarRubroEvaluacion(){
+
+  if(
+    !propuestaEvaluacionActual ||
+    !Array.isArray(propuestaEvaluacionActual.actividades)
+  ){
+    return;
+  }
+
+  const totalActual =
+    propuestaEvaluacionActual.actividades.reduce(
+      (total, actividad) =>
+        total + Number(actividad.valor || 0),
+      0
+    );
+
+  const pesoTotal =
+    Number(propuestaEvaluacionActual.pesoTotal);
+
+  if(totalActual !== pesoTotal){
+
+    alert(
+      "No puede aceptar este acumulado hasta que " +
+      "la suma de las actividades evaluativas sea " +
+      "exactamente " + pesoTotal + " puntos."
+    );
+
+    return;
+  }
+
+  alert(
+    propuestaEvaluacionActual.rubro +
+    " está correctamente distribuido y listo para ser aceptado."
+  );
+
+  datosPaso1.sistemaEvaluacion =
+  datosPaso1.sistemaEvaluacion || {};
+
+datosPaso1.sistemaEvaluacion.rubrosAceptados =
+  datosPaso1.sistemaEvaluacion.rubrosAceptados || [];
+
+  const editandoRubroAceptado =
+  datosPaso1.sistemaEvaluacion.editandoRubroAceptado === true;
+
+const indiceRubroEnEdicion =
+  Number(
+    datosPaso1.sistemaEvaluacion.indiceRubroEnEdicion
+  );
+
+const rubroYaAceptado =
+  datosPaso1.sistemaEvaluacion.rubrosAceptados.some(
+    rubro => rubro.rubro === propuestaEvaluacionActual.rubro
+  );
+
+if(rubroYaAceptado && !editandoRubroAceptado){
+
+  alert(
+    propuestaEvaluacionActual.rubro +
+    " ya fue aceptado previamente."
+  );
+
+  return;
+}
+
+const indiceRubroAceptado =
+  datosPaso1.sistemaEvaluacion.rubrosAceptados.length;
+
+if(
+  editandoRubroAceptado &&
+  Number.isInteger(indiceRubroEnEdicion) &&
+  indiceRubroEnEdicion >= 0 &&
+  indiceRubroEnEdicion <
+    datosPaso1.sistemaEvaluacion.rubrosAceptados.length
+){
+
+  // Reemplazar exactamente el rubro que se está modificando
+  datosPaso1.sistemaEvaluacion.rubrosAceptados[
+    indiceRubroEnEdicion
+  ] =
+    JSON.parse(
+      JSON.stringify(
+        propuestaEvaluacionActual
+      )
+    );
+
+  // Finalizar el modo de edición
+  datosPaso1.sistemaEvaluacion.editandoRubroAceptado =
+    false;
+
+  datosPaso1.sistemaEvaluacion.indiceRubroEnEdicion =
+    -1;
+
+  datosPaso1.sistemaEvaluacion.propuestaActual = null;
+
+datosPaso1.instrumentosEvaluacion =
+  datosPaso1.instrumentosEvaluacion || {};
+
+datosPaso1.instrumentosEvaluacion.fuente =
+  prepararDatosInstrumentosEvaluacion();
+
+datosPaso1.instrumentosEvaluacion.sistemaEvaluacionCompletado =
+  true;
+
+const respaldo =
+  JSON.parse(
+    leerV2("respaldoGuiaDocente")
+  );
+
+respaldo.datosGuia =
+  datosPaso1;
+
+await guardarV2(
+  "respaldoGuiaDocente",
+  JSON.stringify(respaldo)
+);
+
+mostrarVistaFinalSistemaEvaluacion();
+
+return;
+
+}else{
+
+  // Flujo normal: aceptar un rubro por primera vez
+  datosPaso1.sistemaEvaluacion.rubrosAceptados.push(
+    JSON.parse(
+      JSON.stringify(
+        propuestaEvaluacionActual
+      )
+    )
+  );
+
+}
+
+const respaldo =
+  JSON.parse(
+    leerV2("respaldoGuiaDocente")
+  );
+
+respaldo.datosGuia =
+  datosPaso1;
+
+await guardarV2(
+  "respaldoGuiaDocente",
+  JSON.stringify(respaldo)
+);
+
+// Preparar el siguiente rubro de evaluación
+const siguientePeriodo =
+  prepararSiguienteRubroEvaluacion();
+
+if(siguientePeriodo){
+
+  const siguienteRubro =
+    obtenerSiguienteRubroEvaluacion();
+
+  
+if (siguienteRubro) {
+
+  if (esComponenteTP(siguienteRubro)) {
+
+    mostrarAvisoTP(siguienteRubro);
+
+  } else {
+
+    generarRubroEvaluacion(
+      siguienteRubro
+    );
+
+  }
+
+}
+
+
+} else {
+
+  console.log(
+    "Todos los rubros de evaluación han sido completados."
+  );
+
+  const datosInstrumentos =
+    prepararDatosInstrumentosEvaluacion();
+
+  if(datosInstrumentos){
+
+    datosPaso1.instrumentosEvaluacion =
+      datosPaso1.instrumentosEvaluacion || {};
+
+    datosPaso1.instrumentosEvaluacion.fuente =
+      datosInstrumentos;
+
+    datosPaso1.instrumentosEvaluacion.sistemaEvaluacionCompletado =
+      true;
+
+    const respaldoActualizado =
+      JSON.parse(
+        leerV2("respaldoGuiaDocente")
+      );
+
+    respaldoActualizado.datosGuia =
+      datosPaso1;
+
+    await guardarV2(
+      "respaldoGuiaDocente",
+      JSON.stringify(respaldoActualizado)
+    );
+
+  }
+
+  mostrarVistaFinalSistemaEvaluacion();
+
+}
+
+}
+ 
+function mostrarVistaFinalSistemaEvaluacion(){
+
+  const contenedor =
+    document.getElementById(
+      "contenidoSistemaEvaluacion"
+    );
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  if(
+    rubrosConfigurados.length === 0 ||
+    rubrosAceptados.length !== rubrosConfigurados.length
+  ){
+    alert(
+      "El sistema de evaluación todavía no está completo."
+    );
+    return;
+  }
+
+  let filas = "";
+  let totalGeneral = 0;
+
+  rubrosConfigurados.forEach(rubroConfigurado => {
+
+    const rubroAceptado =
+      rubrosAceptados.find(
+        item =>
+          item.rubro === rubroConfigurado.nombre
+      );
+
+    if(!rubroAceptado){
+      return;
+    }
+
+    const actividades =
+      Array.isArray(rubroAceptado.actividades)
+        ? rubroAceptado.actividades
+        : [];
+
+    actividades.forEach(actividad => {
+
+      const rea =
+        Array.isArray(actividad.codigosREA)
+          ? actividad.codigosREA.join(", ")
+          : "";
+
+      const instrumentos =
+        Array.isArray(actividad.instrumentos)
+          ? actividad.instrumentos.join(", ")
+          : "";
+
+      filas += `
+        <tr>
+          <td>${actividad.semana ?? ""}</td>
+          <td>${actividad.tecnica || ""}</td>
+          <td>${rea}</td>
+          <td>${actividad.tipo || ""}</td>
+          <td>${instrumentos}</td>
+          <td>${Number(actividad.valor || 0)}</td>
+        </tr>
+      `;
+
+    });
+
+    const pesoRubro =
+      Number(
+        rubroAceptado.pesoTotal ??
+        rubroConfigurado.peso ??
+        0
+      );
+
+    totalGeneral += pesoRubro;
+
+    const esRubroUnico =
+      rubrosConfigurados.length === 1 &&
+      String(rubroConfigurado.nombre)
+        .trim()
+        .toLowerCase() === "rubro único";
+
+    if(!esRubroUnico){
+
+      filas += `
+        <tr style="background:#e2efda;">
+          <td colspan="5">
+            <strong>
+              ${rubroConfigurado.nombre}
+            </strong>
+          </td>
+
+          <td>
+            <strong>
+              ${pesoRubro}
+            </strong>
+          </td>
+        </tr>
+      `;
+
+    }
+
+  });
+
+  const totalCorrecto =
+    Math.abs(totalGeneral - 100) < 0.001;
+
+  contenedor.innerHTML = `
+
+    <h3>
+      Sistema de Evaluación completo
+    </h3>
+
+    <table
+      border="1"
+      cellspacing="0"
+      cellpadding="6"
+      style="
+        border-collapse:collapse;
+        width:100%;
+      "
+    >
+
+      <thead>
+        <tr style="background:#70ad47;">
+          <th>Semana</th>
+          <th>Técnica</th>
+          <th>REA(s)</th>
+          <th style="min-width:80px; white-space:nowrap;">
+            Tipo<br>
+           (D, F, S)
+          </th>
+          <th>Instrumento(s)</th>
+          <th>Valor</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        ${filas}
+
+        <tr>
+          <td
+            colspan="5"
+            style="text-align:right;"
+          >
+            <strong>Total:</strong>
+          </td>
+
+          <td>
+            <strong>
+              ${totalGeneral}
+            </strong>
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <div style="margin-top:15px;">
+
+      ${
+        totalCorrecto
+          ? `
+              <strong>
+                ✓ Sistema de Evaluación completado:
+                ${totalGeneral} de 100 puntos.
+              </strong>
+            `
+          : `
+              <strong>
+                El Sistema de Evaluación suma
+                ${totalGeneral} de 100 puntos.
+                Revise la distribución antes de finalizar.
+              </strong>
+            `
+      }
+
+    </div>
+
+    <div style="margin-top:20px;">
+    
+<button
+  type="button"
+  onclick="volverAModificarSistemaEvaluacion()"
+>
+  ← Volver y modificar
+</button>
+
+
+<button
+  type="button"
+  onclick="mostrarVistaPreviaSincronizacionEvaluaciones()"
+  style="margin-left:10px;"
+>
+  Revisar sincronización con el cronograma
+</button>
+
+    
+  <button
+    type="button"
+    onclick="descargarSistemaEvaluacionWord()"
+    ${totalCorrecto ? "" : "disabled"}
+  >
+    Descargar Word
+  </button>
+
+  <button
+  type="button"
+  onclick="descargarSistemaEvaluacionPDF()"
+  ${totalCorrecto ? "" : "disabled"}
+  style="margin-left:10px;"
+>
+  Descargar PDF
+</button>
+
+<button
+  type="button"
+  onclick="window.location.href='instrumentos.html'"
+  ${totalCorrecto ? "" : "disabled"}
+  style="margin-left:10px;"
+>
+  Continuar a Instrumentos de Evaluación →
+</button>
+
+</div>
+
+  `;
+
+}
+
+   function volverAModificarSistemaEvaluacion(){
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  if(rubrosAceptados.length === 0){
+
+    alert(
+      "No hay rubros aceptados para modificar."
+    );
+
+    return;
+  }
+
+  // Si solamente existe un rubro,
+  // abrirlo directamente.
+  if(rubrosConfigurados.length === 1){
+
+    abrirRubroParaModificar(
+      rubrosConfigurados[0].nombre
+    );
+
+    return;
+  }
+
+  mostrarSelectorRubrosModificar();
+
+}
+
+   function mostrarSelectorRubrosModificar(){
+
+  const contenedor =
+    document.getElementById(
+      "contenidoSistemaEvaluacion"
+    );
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  let opciones = "";
+
+  rubrosConfigurados.forEach(
+    (rubro, index) => {
+
+      
+    // El TP es un componente externo.
+    // No permite modificar actividades evaluativas.
+    if (esComponenteTP(rubro)) {
+      return;
+    }
+
+
+      const rubroAceptado =
+        rubrosAceptados.find(
+          item =>
+            item.rubro === rubro.nombre
+        );
+
+      if(!rubroAceptado){
+        return;
+      }
+
+      const peso =
+        Number(
+          rubroAceptado.pesoTotal ??
+          rubro.peso ??
+          0
+        );
+
+      opciones += `
+        <div
+          style="
+            margin-bottom:10px;
+            padding:10px;
+            border:1px solid #ccc;
+          "
+        >
+          <label>
+            <input
+              type="radio"
+              name="rubroModificar"
+              value="${index}"
+            >
+
+            <strong>
+              ${rubro.nombre}
+            </strong>
+
+            — ${peso} puntos
+          </label>
+        </div>
+      `;
+
+    }
+  );
+
+  contenedor.innerHTML = `
+
+    <h3>
+      Modificar Sistema de Evaluación
+    </h3>
+
+    <p>
+      Seleccione el rubro que desea modificar:
+    </p>
+
+    ${opciones}
+
+    <div style="margin-top:15px;">
+
+      <button
+        type="button"
+        onclick="confirmarRubroModificar()"
+      >
+        Modificar seleccionado
+      </button>
+
+      <button
+        type="button"
+        onclick="mostrarVistaFinalSistemaEvaluacion()"
+        style="margin-left:10px;"
+      >
+        Cancelar
+      </button>
+
+    </div>
+  `;
+
+} 
+
+    function confirmarRubroModificar(){
+
+  const seleccionado =
+    document.querySelector(
+      'input[name="rubroModificar"]:checked'
+    );
+
+  if(!seleccionado){
+
+    alert(
+      "Seleccione el rubro que desea modificar."
+    );
+
+    return;
+  }
+
+  const indice =
+    Number(seleccionado.value);
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubro =
+    rubrosConfigurados[indice];
+
+  if(!rubro){
+    alert("No fue posible identificar el rubro seleccionado.");
+    return;
+  }
+
+  abrirRubroParaModificar(
+    rubro.nombre
+  );
+
+}
+
+   function abrirRubroParaModificar(nombreRubro){
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  const indice =
+    rubrosAceptados.findIndex(
+      item =>
+        item.rubro === nombreRubro
+    );
+
+  if(indice === -1){
+
+    alert(
+      "No se encontró el rubro aceptado que desea modificar."
+    );
+
+    return;
+  }
+
+  propuestaEvaluacionActual =
+    JSON.parse(
+      JSON.stringify(
+        rubrosAceptados[indice]
+      )
+    );
+
+  datosPaso1.sistemaEvaluacion.propuestaActual =
+    propuestaEvaluacionActual;
+
+  datosPaso1.sistemaEvaluacion.indiceRubroEnEdicion =
+    indice;
+
+  datosPaso1.sistemaEvaluacion.editandoRubroAceptado =
+    true;
+
+  mostrarTablaEvaluacion(
+    propuestaEvaluacionActual
+  );
+
+} 
+    
+  function descargarSistemaEvaluacionWord(){
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  if(
+    rubrosConfigurados.length === 0 ||
+    rubrosAceptados.length !== rubrosConfigurados.length
+  ){
+    alert(
+      "El Sistema de Evaluación todavía no está completo."
+    );
+    return;
+  }
+
+  let filas = "";
+  let totalGeneral = 0;
+
+  rubrosConfigurados.forEach(rubroConfigurado => {
+
+    const rubroAceptado =
+      rubrosAceptados.find(
+        item =>
+          item.rubro === rubroConfigurado.nombre
+      );
+
+    if(!rubroAceptado){
+      return;
+    }
+
+    const actividades =
+      Array.isArray(rubroAceptado.actividades)
+        ? rubroAceptado.actividades
+        : [];
+
+    actividades.forEach(actividad => {
+
+      const rea =
+        Array.isArray(actividad.codigosREA)
+          ? actividad.codigosREA.join(", ")
+          : "";
+
+      const instrumentos =
+        Array.isArray(actividad.instrumentos)
+          ? actividad.instrumentos.join(", ")
+          : "";
+
+      filas += `
+        <tr>
+          <td>${actividad.semana ?? ""}</td>
+          <td>${actividad.tecnica || ""}</td>
+          <td>${rea}</td>
+          <td>${actividad.tipo || ""}</td>
+          <td>${instrumentos}</td>
+          <td>${Number(actividad.valor || 0)}</td>
+        </tr>
+      `;
+
+    });
+
+    const pesoRubro =
+      Number(
+        rubroAceptado.pesoTotal ??
+        rubroConfigurado.peso ??
+        0
+      );
+
+    totalGeneral += pesoRubro;
+
+    const esRubroUnico =
+      rubrosConfigurados.length === 1 &&
+      String(rubroConfigurado.nombre)
+        .trim()
+        .toLowerCase() === "rubro único";
+
+    if(!esRubroUnico){
+
+      filas += `
+        <tr class="subtotal">
+          <td colspan="5">
+            <strong>${rubroConfigurado.nombre}</strong>
+          </td>
+
+          <td>
+            <strong>${pesoRubro}</strong>
+          </td>
+        </tr>
+      `;
+
+    }
+
+  });
+
+  if(Math.abs(totalGeneral - 100) >= 0.001){
+    alert(
+      "El Sistema de Evaluación debe sumar exactamente 100 puntos antes de descargarlo."
+    );
+    return;
+  }
+
+  const nombreAsignatura =
+    datosPaso1.configuracion?.nombreAsignatura ||
+    "Asignatura";
+
+  const codigoAsignatura =
+    datosPaso1.configuracion?.codigoAsignatura ||
+    "";
+
+  const contenidoWord = `
+    <html
+      xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40"
+    >
+
+      <head>
+
+        <meta charset="UTF-8">
+
+        <style>
+
+          @page {
+            size: portrait;
+            margin: 1.5cm;
+          }
+
+          body {
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+          }
+
+          h2 {
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+            margin-bottom: 8px;
+          }
+
+          .datos {
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+            margin-bottom: 14px;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+          }
+
+          th,
+          td {
+            border: 1px solid #000000;
+            padding: 4px;
+            vertical-align: middle;
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+          }
+
+         th {
+          background-color: #D9EAD3;
+          text-align: center;
+          font-weight: bold;
+         }
+
+        thead tr:first-child th {
+          background-color: #70AD47;
+          text-align: left;
+         }
+
+          th:nth-child(1),
+          td:nth-child(1) {
+            width: 8%;
+            text-align: center;
+          }
+
+          th:nth-child(2),
+          td:nth-child(2) {
+            width: 31%;
+          }
+
+          th:nth-child(3),
+          td:nth-child(3) {
+            width: 14%;
+            text-align: center;
+          }
+
+          th:nth-child(4),
+          td:nth-child(4) {
+            width: 17%;
+            text-align: center;
+          }
+
+          th:nth-child(5),
+          td:nth-child(5) {
+            width: 20%;
+          }
+
+          th:nth-child(6),
+          td:nth-child(6) {
+            width: 10%;
+            text-align: center;
+          }
+
+          .subtotal td {
+            background: #e2efda;
+            font-weight: bold;
+          }
+
+          .total td {
+            font-weight: bold;
+          }
+
+        </style>
+
+      </head>
+
+      <body>
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th
+                colspan="6"
+                style="text-align:left;"
+              >
+                XI. Sistema de Evaluación
+              </th>
+            </tr>
+
+            <tr>
+              <th>Semana</th>
+              <th>Técnica</th>
+              <th>REA(s)</th>
+              <th style="width:17%; text-align:center;">
+                Tipo (D, F, S)
+              </th>
+              <th>Instrumento(s)</th>
+              <th>Valor</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            ${filas}
+
+            <tr class="total">
+
+              <td
+                colspan="5"
+                style="text-align:right;"
+              >
+                <strong>Total:</strong>
+              </td>
+
+              <td>
+                <strong>${totalGeneral}</strong>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </body>
+
+    </html>
+  `;
+
+  const blob =
+    new Blob(
+      ["\ufeff", contenidoWord],
+      {
+        type:
+          "application/msword;charset=utf-8"
+      }
+    );
+
+  const url =
+    URL.createObjectURL(blob);
+
+  const enlace =
+    document.createElement("a");
+
+  enlace.href = url;
+
+  enlace.download =
+    "Sistema_de_Evaluacion_" +
+    String(nombreAsignatura)
+      .replace(
+        /[^\wáéíóúÁÉÍÓÚñÑ-]+/g,
+        "_"
+      ) +
+    ".doc";
+
+  document.body.appendChild(
+    enlace
+  );
+
+  enlace.click();
+
+  document.body.removeChild(
+    enlace
+  );
+
+  URL.revokeObjectURL(
+    url
+  );
+
+}  
+
+function descargarSistemaEvaluacionPDF(){
+
+  const rubrosConfigurados =
+    datosPaso1.evaluacion?.rubros || [];
+
+  const rubrosAceptados =
+    datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+  if(
+    rubrosConfigurados.length === 0 ||
+    rubrosAceptados.length !== rubrosConfigurados.length
+  ){
+    alert(
+      "El Sistema de Evaluación todavía no está completo."
+    );
+    return;
+  }
+
+  let filas = "";
+  let totalGeneral = 0;
+
+  rubrosConfigurados.forEach(rubroConfigurado => {
+
+    const rubroAceptado =
+      rubrosAceptados.find(
+        item =>
+          item.rubro === rubroConfigurado.nombre
+      );
+
+    if(!rubroAceptado){
+      return;
+    }
+
+    const actividades =
+      Array.isArray(rubroAceptado.actividades)
+        ? rubroAceptado.actividades
+        : [];
+
+    actividades.forEach(actividad => {
+
+      const rea =
+        Array.isArray(actividad.codigosREA)
+          ? actividad.codigosREA.join(", ")
+          : "";
+
+      const instrumentos =
+        Array.isArray(actividad.instrumentos)
+          ? actividad.instrumentos.join(", ")
+          : "";
+
+      filas += `
+        <tr>
+          <td>${actividad.semana ?? ""}</td>
+          <td>${actividad.tecnica || ""}</td>
+          <td>${rea}</td>
+          <td>${actividad.tipo || ""}</td>
+          <td>${instrumentos}</td>
+          <td>${Number(actividad.valor || 0)}</td>
+        </tr>
+      `;
+
+    });
+
+    const pesoRubro =
+      Number(
+        rubroAceptado.pesoTotal ??
+        rubroConfigurado.peso ??
+        0
+      );
+
+    totalGeneral += pesoRubro;
+
+    const esRubroUnico =
+      rubrosConfigurados.length === 1 &&
+      String(rubroConfigurado.nombre)
+        .trim()
+        .toLowerCase() === "rubro único";
+
+    if(!esRubroUnico){
+
+      filas += `
+        <tr class="subtotal">
+          <td colspan="5">
+            <strong>${rubroConfigurado.nombre}</strong>
+          </td>
+
+          <td>
+            <strong>${pesoRubro}</strong>
+          </td>
+        </tr>
+      `;
+
+    }
+
+  });
+
+  if(Math.abs(totalGeneral - 100) >= 0.001){
+
+    alert(
+      "El Sistema de Evaluación debe sumar exactamente 100 puntos antes de descargarlo."
+    );
+
+    return;
+  }
+
+  const ventanaPDF =
+    window.open("", "_blank");
+
+  if(!ventanaPDF){
+
+    alert(
+      "El navegador bloqueó la ventana para generar el PDF. Permita las ventanas emergentes e inténtelo nuevamente."
+    );
+
+    return;
+  }
+
+  ventanaPDF.document.write(`
+    <!DOCTYPE html>
+
+    <html lang="es">
+
+      <head>
+
+        <meta charset="UTF-8">
+
+        <title>
+          Sistema de Evaluación
+        </title>
+
+        <style>
+
+          @page {
+            size: A4 portrait;
+            margin: 0.8cm;
+          }
+
+          * {
+            box-sizing: border-box;
+           -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+             }
+
+          body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+          }
+
+          th,
+          td {
+            border: 1px solid #000000;
+            padding: 4px;
+            vertical-align: middle;
+            font-family: "Book Antiqua", serif;
+            font-size: 10pt;
+          }
+
+          th {
+            background-color: #D9EAD3 !important;
+            text-align: center;
+            font-weight: bold;
+          }
+
+         thead tr:first-child th {
+         background-color: #70AD47 !important;
+         text-align: left;
+        }
+
+         th:nth-child(1),
+         td:nth-child(1) {
+         width: 9%;
+        text-align: center;
+        }
+
+th:nth-child(2),
+td:nth-child(2) {
+  width: 40%;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+  width: 14%;
+  text-align: center;
+}
+
+th:nth-child(4),
+td:nth-child(4) {
+  width: 12%;
+  text-align: center;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+  width: 17%;
+}
+
+th:nth-child(6),
+td:nth-child(6) {
+  width: 8%;
+  text-align: center;
+}
+
+          .subtotal td {
+            background: #e2efda !important;
+            font-weight: bold;
+           }
+
+          .total td {
+            font-weight: bold;
+          }
+
+          tr {
+            page-break-inside: avoid;
+          }
+
+        </style>
+
+      </head>
+
+      <body>
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th
+                colspan="6"
+                style="text-align:left;"
+              >
+                XI. Sistema de Evaluación
+              </th>
+            </tr>
+
+            <tr>
+              <th>Semana</th>
+              <th>Técnica</th>
+              <th>REA(s)</th>
+              <th>Tipo (D, F, S)</th>
+              <th>Instrumento(s)</th>
+              <th>Valor</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            ${filas}
+
+            <tr class="total">
+
+              <td
+                colspan="5"
+                style="text-align:right;"
+              >
+                <strong>Total:</strong>
+              </td>
+
+              <td>
+                <strong>${totalGeneral}</strong>
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </body>
+
+    </html>
+  `);
+
+  ventanaPDF.document.close();
+
+  ventanaPDF.focus();
+
+  setTimeout(
+    () => {
+      ventanaPDF.print();
+    },
+    500
+  );
+
+}
+
+// Eliminación controlada de técnicas de evaluación.
+// Conserva el cronograma y recalcula el total del rubro.
+    
+function eliminarActividadEvaluacion(index) {
+
+  if (
+    !propuestaEvaluacionActual ||
+    !Array.isArray(propuestaEvaluacionActual.actividades)
+  ) {
+    return;
+  }
+
+  const actividades = propuestaEvaluacionActual.actividades;
+  const actividad = actividades[index];
+
+  if (!actividad) {
+    return;
+  }
+
+  // Proteger la prueba diagnóstica
+  const esDiagnostica =
+    String(actividad.tipo || "").trim().toUpperCase() === "D" ||
+    String(actividad.tecnica || "")
+      .trim()
+      .toLowerCase() === "prueba diagnóstica";
+
+  if (esDiagnostica) {
+    alert(
+      "La prueba diagnóstica no puede eliminarse del sistema de evaluación."
+    );
+    return;
+  }
+
+  // Solicitar confirmación
+  const confirmar = confirm(
+    "¿Desea eliminar esta técnica de evaluación?\n\n" +
+    "Técnica: " + (actividad.tecnica || "Sin nombre") + "\n" +
+    "Semana: " + actividad.semana + "\n" +
+    "Valor: " + Number(actividad.valor || 0) + " puntos.\n\n" +
+    "Esta acción no eliminará ninguna actividad del cronograma."
+  );
+
+  if (!confirmar) {
+    return;
+  }
+
+  // Eliminar únicamente la técnica seleccionada
+  actividades.splice(index, 1);
+
+  // Actualizar la propuesta actual
+  propuestaEvaluacionActual.actividades = actividades;
+
+  // Mostrar la tabla con los puntos recalculados
+  mostrarTablaEvaluacion(propuestaEvaluacionActual);
+
+}
+   
+function agregarActividadEvaluacion(){
+
+  if(
+    !propuestaEvaluacionActual ||
+    !Array.isArray(
+      propuestaEvaluacionActual.actividades
+    )
+  ){
+    return;
+  }
+
+  
+const nuevaActividad = {
+  semana: 1,
+  claseAplicacion: null,
+  tecnica: "",
+  codigosREA: [],
+  tipo: "F",
+  instrumentos: [
+    "Lista de cotejo"
+  ],
+  valor: 0
+};
+
+
+  nuevaActividad.esNueva = true;
+
+  propuestaEvaluacionActual.actividades.push(
+    nuevaActividad
+  );
+
+  const nuevoIndex =
+    propuestaEvaluacionActual.actividades.length - 1;
+
+  mostrarTablaEvaluacion(
+    propuestaEvaluacionActual
+  );
+
+  editarActividadEvaluacion(
+    nuevoIndex
+  );
+
+}
+    
+function editarActividadEvaluacion(index){
+
+  const actividad =
+    propuestaEvaluacionActual?.actividades?.[index];
+
+  if(!actividad){
+    return;
+  }
+
+  const filas =
+    document.querySelectorAll(
+      "#contenidoSistemaEvaluacion tbody tr"
+    );
+
+  const fila = filas[index];
+
+  if(!fila){
+    return;
+  }
+
+const rubroActual =
+  datosPaso1.evaluacion.rubros.find(
+    rubro =>
+      rubro.nombre === propuestaEvaluacionActual.rubro
+  );
+
+const rubroAnterior =
+  datosPaso1.evaluacion.rubros[
+    datosPaso1.evaluacion.rubros.indexOf(rubroActual) - 1
+  ] || null;
+
+const periodoActual =
+  prepararPeriodoEvaluativo(
+    rubroActual,
+    rubroAnterior
+  );
+
+const clasesCronograma =
+  obtenerClasesCronogramaDelRubro(
+    {
+      semanaInicio: periodoActual.semanaInicio,
+      semanaFin: periodoActual.semanaFin
+    }
+  );
+
+const opcionesClasesCronograma =
+  clasesCronograma.map((item, posicion) => `
+    <option value="${posicion}">
+      Semana ${item.semana} - Clase ${item.clase}
+    </option>
+  `).join("");
+  
+const actividadesCronograma =
+  obtenerActividadesCronogramaDelRubro(
+    {
+      semanaInicio: periodoActual.semanaInicio,
+      semanaFin: periodoActual.semanaFin
+    }
+  );
+
+
+const opcionesActividadesCronograma =
+  actividadesCronograma.map((item, posicion) => `
+    <option value="${posicion}">
+      Semana ${item.semana} - Clase ${item.clase}
+    </option>
+  `).join("");
+
+  
+  const instrumentosPermitidos = [
+    "Rúbrica",
+    "Lista de cotejo",
+    "Escala de estimación",
+    "Prueba objetiva"
+  ];
+
+  const instrumentoActual =
+    Array.isArray(actividad.instrumentos)
+      ? actividad.instrumentos[0] || ""
+      : "";
+
+    const clasesAplicacion =
+    obtenerClasesDisponiblesEvaluacion(actividad.semana);
+
+  const opcionesClasesAplicacion =
+    clasesAplicacion.map(item => `
+      <option
+        value="${item.clase}"
+        ${
+          Number(actividad.claseAplicacion) === item.clase
+            ? "selected"
+            : ""
+        }
+      >
+        Clase ${item.clase}
+      </option>
+    `).join("");
+
+
+  fila.id = `filaEvaluacion-${index}`;
+
+  fila.innerHTML = `
+   
+   
+    <td>
+      <input
+        type="number"
+        value="${actividad.semana}"
+        min="1"
+        style="width:55px;"
+        onchange="actualizarClasesAplicacionEvaluacion(${index})"
+      >
+
+      <div style="margin-top:10px;">
+        <label
+          for="claseAplicacion-${index}"
+          style="display:block; margin-bottom:5px;"
+        >
+          Clase de aplicación
+        </label>
+
+        <select
+          id="claseAplicacion-${index}"
+          style="width:100%;"
+        >
+          <option value="">
+            Seleccione una clase
+          </option>
+
+          ${opcionesClasesAplicacion}
+        </select>
+      </div>
+    </td>
+
+
+
+    <td>
+
+  
+<button
+  type="button"
+  onclick="abrirSelectorActividadesCronograma(${index})"
+  style="
+    width:95%;
+    padding:8px;
+    margin-bottom:8px;
+    cursor:pointer;
+    border:1px solid #888;
+    border-radius:4px;
+    background:#f4f7fb;
+  "
+>
+  Ver y seleccionar actividad del cronograma
+</button>
+
+<select
+  id="claseReferencia-${index}"
+  onchange="seleccionarClaseReferencia(this, ${index})"
+  style="width:95%; margin-bottom:8px; display:none;"
+>
+  <option value="">
+    -- Seleccionar semana y clase de referencia --
+  </option>
+
+  ${opcionesClasesCronograma}
+</select>
+
+<div
+  id="contenidoReferencia-${index}"
+  style="
+    display:none;
+    width:95%;
+    margin-bottom:8px;
+    padding:8px;
+    background:#f5f5f5;
+    border:1px solid #ddd;
+    font-size:14px;
+  "
+></div>
+
+  <textarea
+    rows="5"
+    style="width:95%;"
+  >${actividad.tecnica || ""}</textarea>
+
+</td>
+
+    <td>
+      <input
+        type="text"
+        value="${
+          Array.isArray(actividad.codigosREA)
+            ? actividad.codigosREA.join(", ")
+            : ""
+        }"
+        style="width:90%;"
+      >
+    </td>
+
+    <td>
+      <select>
+        <option value="D" ${actividad.tipo === "D" ? "selected" : ""}>D</option>
+        <option value="F" ${actividad.tipo === "F" ? "selected" : ""}>F</option>
+        <option value="S" ${actividad.tipo === "S" ? "selected" : ""}>S</option>
+      </select>
+    </td>
+
+    <td>
+      <select>
+        ${instrumentosPermitidos.map(instrumento => `
+          <option
+            value="${instrumento}"
+            ${instrumento === instrumentoActual ? "selected" : ""}
+          >
+            ${instrumento}
+          </option>
+        `).join("")}
+      </select>
+    </td>
+
+    <td>
+      <input
+        type="number"
+        value="${actividad.valor ?? 0}"
+        min="0"
+        style="width:55px;"
+      >
+    </td>
+
+    <td>
+      <button
+        type="button"
+        onclick="guardarEdicionActividad(${index})"
+      >
+        Guardar
+      </button>
+
+      <button
+        type="button"
+        onclick="cancelarEdicionActividad(${index})"
+      >
+        Cancelar
+      </button>
+    </td>
+  `;
+}
+
+function sintetizarActividadEvaluativa(texto){
+
+  if(!texto){
+    return "";
+  }
+
+  let tecnica = texto.trim();
+
+  // Eliminar referencias REA al final
+  tecnica = tecnica.replace(
+    /\s*\(REA\d+(?:\s*,\s*REA\d+)*\)\s*$/i,
+    ""
+  );
+
+  // Eliminar expresiones introductorias
+  tecnica = tecnica.replace(
+    /^(los estudiantes|el estudiante|los alumnos|el alumno)\s+/i,
+    ""
+  );
+
+  // Colocar mayúscula inicial
+  tecnica =
+    tecnica.charAt(0).toUpperCase() +
+    tecnica.slice(1);
+
+  return tecnica.trim();
+
+}
+
+    
+function abrirSelectorActividadesCronograma(index) {
+
+  const rubroActual =
+  datosPaso1.evaluacion?.rubros?.find(
+    rubro => rubro.nombre === propuestaEvaluacionActual?.rubro
+  );
+
+if (!rubroActual) {
+  alert("No se encontró el rubro de evaluación actual.");
+  return;
+}
+
+const rubros = datosPaso1.evaluacion.rubros;
+
+const indiceRubro = rubros.indexOf(rubroActual);
+
+const rubroAnterior =
+  indiceRubro > 0 ? rubros[indiceRubro - 1] : null;
+
+const periodoActual =
+  prepararPeriodoEvaluativo(rubroActual, rubroAnterior);
+
+const actividades =
+  obtenerActividadesCronogramaDelRubro({
+    semanaInicio: periodoActual.semanaInicio,
+    semanaFin: periodoActual.semanaFin
+  });
+
+  if (!actividades.length) {
+    alert("No se encontraron actividades del cronograma.");
+    return;
+  }
+
+  const fondo = document.createElement("div");
+
+  fondo.style.cssText = `
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    z-index:99999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  `;
+
+  const ventana = document.createElement("div");
+
+  ventana.style.cssText = `
+    background:white;
+    width:100%;
+    max-width:950px;
+    max-height:85vh;
+    overflow-y:auto;
+    padding:24px;
+    border-radius:8px;
+    box-sizing:border-box;
+  `;
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = "Seleccionar actividad del cronograma";
+
+  const descripcion = document.createElement("p");
+  descripcion.textContent =
+    "Revise las actividades completas y seleccione la que desea utilizar como técnica de evaluación.";
+
+  const cerrar = document.createElement("button");
+  cerrar.type = "button";
+  cerrar.textContent = "Cerrar";
+  cerrar.style.cssText = "padding:7px 15px; cursor:pointer;";
+
+  cerrar.onclick = () => fondo.remove();
+
+  ventana.appendChild(titulo);
+  ventana.appendChild(descripcion);
+  ventana.appendChild(cerrar);
+
+  
+const proponerNueva = document.createElement("button");
+
+proponerNueva.type = "button";
+proponerNueva.textContent =
+  "+ Proponer una actividad nueva";
+
+proponerNueva.style.cssText = `
+  display:block;
+  margin-top:12px;
+  margin-bottom:16px;
+  padding:10px 15px;
+  background:#eef4ff;
+  border:1px solid #7799cc;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:bold;
+`;
+
+proponerNueva.onclick = () => {
+
+  seleccionarActividadCronograma(
+    { value: "nueva" },
+    index
+  );
+
+  fondo.remove();
+
+};
+
+ventana.appendChild(proponerNueva);
+
+
+  actividades.forEach((item, posicion) => {
+
+    const tarjeta = document.createElement("div");
+
+    tarjeta.style.cssText = `
+      border:1px solid #ccc;
+      border-radius:6px;
+      padding:14px;
+      margin-top:12px;
+      line-height:1.6;
+      overflow-wrap:anywhere;
+    `;
+
+    const encabezado = document.createElement("strong");
+
+    encabezado.textContent =
+      "Semana " + item.semana +
+      " - Clase " + item.clase;
+
+    const contenido = document.createElement("p");
+
+    contenido.textContent =
+      item.actividadFormativa || "";
+
+    contenido.style.whiteSpace = "pre-wrap";
+
+    const seleccionar = document.createElement("button");
+
+    seleccionar.type = "button";
+    seleccionar.textContent = "Seleccionar actividad";
+
+    seleccionar.style.cssText = `
+      padding:7px 12px;
+      cursor:pointer;
+      background:#e8f0e3;
+      border:1px solid #7aa35b;
+      border-radius:4px;
+    `;
+
+    seleccionar.onclick = () => {
+
+      const selectorTemporal = {
+        value: String(posicion)
+      };
+
+      seleccionarActividadCronograma(
+        selectorTemporal,
+        index
+      );
+
+      fondo.remove();
+    };
+
+    tarjeta.appendChild(encabezado);
+    tarjeta.appendChild(contenido);
+    tarjeta.appendChild(seleccionar);
+
+    ventana.appendChild(tarjeta);
+
+  });
+
+  fondo.appendChild(ventana);
+  document.body.appendChild(fondo);
+
+  fondo.addEventListener("click", evento => {
+    if (evento.target === fondo) {
+      fondo.remove();
+    }
+  });
+
+}
+
+    
+function seleccionarActividadCronograma(select, index){
+
+  if(select.value === ""){
+    return;
+  }
+
+ 
+const fila =
+  document.getElementById(
+    `claseReferencia-${index}`
+  )?.closest("tr") ||
+  (
+    typeof select.closest === "function"
+      ? select.closest("tr")
+      : null
+  );
+
+if(!fila){
+  alert("No se encontró la fila de evaluación.");
+  return;
+}
+
+
+  const campos =
+    fila.querySelectorAll(
+      "input, textarea, select"
+    );
+
+  // Si el docente desea proponer una actividad nueva
+  if(select.value === "nueva"){
+
+  const selectorClase =
+    document.getElementById(
+      `claseReferencia-${index}`
+    );
+
+  if(selectorClase){
+    selectorClase.style.display = "block";
+  }
+
+  campos[2].value = "";
+  campos[2].focus();
+
+  return;
+}
+
+  const selectorClase =
+  document.getElementById(
+    `claseReferencia-${index}`
+  );
+
+if(selectorClase){
+  selectorClase.style.display = "none";
+  selectorClase.value = "";
+}
+
+  const contenidoReferencia =
+  document.getElementById(
+    `contenidoReferencia-${index}`
+  );
+
+if(contenidoReferencia){
+  contenidoReferencia.style.display = "none";
+  contenidoReferencia.innerHTML = "";
+}
+
+  const rubroActual =
+  datosPaso1.evaluacion.rubros.find(
+    rubro =>
+      rubro.nombre === propuestaEvaluacionActual.rubro
+  );
+
+const indiceRubro =
+  datosPaso1.evaluacion.rubros.indexOf(rubroActual);
+
+const rubroAnterior =
+  indiceRubro > 0
+    ? datosPaso1.evaluacion.rubros[indiceRubro - 1]
+    : null;
+
+const periodoActual =
+  prepararPeriodoEvaluativo(
+    rubroActual,
+    rubroAnterior
+  );
+
+const actividadesCronograma =
+  obtenerActividadesCronogramaDelRubro(
+    {
+      semanaInicio: periodoActual.semanaInicio,
+      semanaFin: periodoActual.semanaFin
+    }
+  );
+
+  const posicion =
+    Number(select.value);
+
+  const actividadSeleccionada =
+    actividadesCronograma[posicion];
+
+  if(!actividadSeleccionada){
+    return;
+  }
+
+  // Semana
+campos[0].value =
+  actividadSeleccionada.semana;
+
+// Técnica / actividad evaluativa
+campos[2].value =
+  sintetizarActividadEvaluativa(
+    actividadSeleccionada.actividadFormativa
+  );
+
+// REA asociados
+campos[3].value =
+  Array.isArray(actividadSeleccionada.rea)
+    ? actividadSeleccionada.rea.join(", ")
+    : "";
+
+}
+
+function seleccionarClaseReferencia(select, index){
+
+  if(select.value === ""){
+    return;
+  }
+
+ const rubroActual =
+  datosPaso1.evaluacion.rubros.find(
+    rubro =>
+      rubro.nombre === propuestaEvaluacionActual.rubro
+  );
+
+const indiceRubro =
+  datosPaso1.evaluacion.rubros.indexOf(rubroActual);
+
+const rubroAnterior =
+  indiceRubro > 0
+    ? datosPaso1.evaluacion.rubros[indiceRubro - 1]
+    : null;
+
+const periodoActual =
+  prepararPeriodoEvaluativo(
+    rubroActual,
+    rubroAnterior
+  );
+
+const clasesCronograma =
+  obtenerClasesCronogramaDelRubro(
+    {
+      semanaInicio: periodoActual.semanaInicio,
+      semanaFin: periodoActual.semanaFin
+    }
+  );
+
+  const posicion =
+    Number(select.value);
+
+  const claseSeleccionada =
+    clasesCronograma[posicion];
+
+  if(!claseSeleccionada){
+    return;
+  }
+
+  const fila =
+    select.closest("tr");
+
+  if(!fila){
+    return;
+  }
+
+  const campos =
+    fila.querySelectorAll(
+      "input, textarea, select"
+    );
+
+  // Semana correspondiente a la clase seleccionada
+  campos[0].value =
+    claseSeleccionada.semana;
+
+  // REA asociados a esa clase
+  campos[3].value =
+    Array.isArray(claseSeleccionada.rea)
+      ? claseSeleccionada.rea.join(", ")
+      : "";
+
+const contenidoReferencia =
+  document.getElementById(
+    `contenidoReferencia-${index}`
+  );
+
+if(contenidoReferencia){
+
+  contenidoReferencia.innerHTML =
+    "<strong>Contenido de referencia:</strong> " +
+    (claseSeleccionada.contenido ||
+      "No se especificó contenido para esta clase.");
+
+  contenidoReferencia.style.display =
+    "block";
+}
+  
+  // La técnica queda libre para que el docente
+  // redacte su nueva actividad evaluativa
+  campos[2].value = "";
+  campos[2].focus();
+
+}
+    
+function cancelarEdicionActividad(index){
+
+  const actividad =
+    propuestaEvaluacionActual?.actividades?.[index];
+
+  if(
+    actividad &&
+    actividad.esNueva === true
+  ){
+    propuestaEvaluacionActual.actividades.splice(
+      index,
+      1
+    );
+  }
+
+  mostrarTablaEvaluacion(
+    propuestaEvaluacionActual
+  );
+
+}
+
+
+async function guardarEdicionActividad(index){
+
+  const filas =
+    document.querySelectorAll(
+      "#contenidoSistemaEvaluacion tbody tr"
+    );
+
+  const fila = filas[index];
+
+  if(!fila){
+    return;
+  }
+
+  const campos =
+    fila.querySelectorAll(
+      "input, textarea, select"
+    );
+
+  
+const semana =
+  Number(campos[0].value);
+
+const tecnica =
+  campos[3].value.trim();
+
+const codigosREA =
+  campos[4].value
+    .split(",")
+    .map(codigo => codigo.trim())
+    .filter(codigo => codigo !== "");
+
+const tipo =
+  campos[5].value;
+
+const instrumento =
+  campos[6].value;
+
+let valor =
+  Number(campos[7].value);
+
+
+  if(tipo === "D"){
+    valor = 0;
+  }
+
+  
+  const selectorClase =
+    fila.querySelector(`#claseAplicacion-${index}`);
+
+  const claseSeleccionada =
+    selectorClase && selectorClase.value !== ""
+      ? Number(selectorClase.value)
+      : null;
+
+  const clasesDisponibles =
+    obtenerClasesDisponiblesEvaluacion(semana);
+
+  const claseAplicacion =
+    clasesDisponibles.some(
+      item => item.clase === claseSeleccionada
+    )
+      ? claseSeleccionada
+      : null;
+  
+const actividadAnterior =
+  propuestaEvaluacionActual.actividades[index];
+
+
+propuestaEvaluacionActual.actividades[index] = {
+  ...actividadAnterior,
+  semana: semana,
+  claseAplicacion: claseAplicacion,
+  tecnica: tecnica,
+  codigosREA: codigosREA,
+  tipo: tipo,
+  instrumentos: [instrumento],
+  valor: valor
+};
+
+
+
+  propuestaEvaluacionActual.actividades.sort(
+    (a, b) => Number(a.semana) - Number(b.semana)
+  );
+
+  datosPaso1.sistemaEvaluacion.propuestaActual =
+    propuestaEvaluacionActual;
+
+  const respaldo =
+    JSON.parse(
+      leerV2(
+        "respaldoGuiaDocente"
+      )
+    );
+
+  respaldo.datosGuia =
+    datosPaso1;
+
+  await guardarV2(
+    "respaldoGuiaDocente",
+    JSON.stringify(respaldo)
+  );
+
+  mostrarTablaEvaluacion(
+    propuestaEvaluacionActual
+  );
+
+}
+
+    
+async function generarPrimerRubroEvaluacion(){
+
+  const primerRubro = obtenerPrimerRubroEvaluacion();
+
+  if(!primerRubro){
+    mostrarError(
+      "No se encontró la configuración del primer rubro de evaluación."
+    );
+    return;
+  }
+
+    
+  if (generacionEvaluacionEnCurso) return;
+  generacionEvaluacionEnCurso = true;
+
+  const contenedor =
+    document.getElementById("contenidoSistemaEvaluacion");
+
+  try {
+
+    const contexto =
+      prepararContextoIAEvaluacion(primerRubro);
+
+    mostrarEsperaEvaluacion(primerRubro.nombre);
+
+
+    const respuesta = await fetch(
+      "https://guia-docente-unphu-api.jortega-cc4.workers.dev/generar-sistema-evaluacion",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(contexto)
+      }
+    );
+
+    
+let resultado;
+
+try {
+  resultado = await respuesta.json();
+} catch (errorJSON) {
+  console.error(
+    "Respuesta no válida del servidor:",
+    respuesta.status,
+    errorJSON
+  );
+
+  throw new Error(
+    "El servidor devolvió una respuesta no válida. " +
+    "Código HTTP: " + respuesta.status +
+    ". Puede intentar nuevamente."
+  );
+}
+
+if (!respuesta.ok || !resultado?.correcto) {
+
+  console.error(
+    "Error del servidor al generar evaluación:",
+    {
+      codigoHTTP: respuesta.status,
+      rubro: primerRubro.nombre,
+      detalle: resultado?.error || "Sin detalle"
+    }
+  );
+
+  if (respuesta.status === 500) {
+    throw new Error(
+      "El servidor presentó un error temporal (HTTP 500). " +
+      "Puede intentar generar nuevamente este acumulado."
+    );
+  }
+
+  throw new Error(
+    resultado?.error ||
+    "No fue posible generar la propuesta de evaluación. " +
+    "Código HTTP: " + respuesta.status
+  );
+}
+
+
+    console.log(
+      "Propuesta generada para " + primerRubro.nombre + ":",
+      resultado.propuesta
+    );
+
+datosPaso1.sistemaEvaluacion =
+  datosPaso1.sistemaEvaluacion || {};
+
+datosPaso1.sistemaEvaluacion.propuestaActual =
+  resultado.propuesta;
+
+const respaldo =
+  JSON.parse(
+    leerV2("respaldoGuiaDocente")
+  );
+
+respaldo.datosGuia =
+  datosPaso1;
+
+await guardarV2(
+  "respaldoGuiaDocente",
+  JSON.stringify(respaldo)
+);
+    
+    mostrarTablaEvaluacion(
+       resultado.propuesta
+    );
+
+  }
+ 
+  catch(error){
+
+    console.error(
+      "Error al generar el primer rubro:",
+      error
+    );
+
+    contenedor.innerHTML = `
+      <div class="espera-evaluacion">
+        <h3>Generación temporalmente interrumpida</h3>
+        
+    <p id="mensajeErrorPrimerRubro">
+      No fue posible generar el primer acumulado.
+      Puede intentarlo nuevamente.
+    </p>
+
+        <button
+          type="button"
+          id="btnReintentarPrimerRubro"
+        >
+          Reintentar generación
+        </button>
+      </div>
+    `;
+
+    
+const mensajeErrorPrimerRubro =
+  document.getElementById("mensajeErrorPrimerRubro");
+
+if (mensajeErrorPrimerRubro) {
+  mensajeErrorPrimerRubro.textContent =
+    "No fue posible generar el primer acumulado. " +
+    (error.message ||
+      "Puede intentarlo nuevamente.");
+}
+
+
+    const btnReintentar =
+      document.getElementById("btnReintentarPrimerRubro");
+
+    btnReintentar.onclick = function(){
+      btnReintentar.disabled = true;
+      generarPrimerRubroEvaluacion();
+    };
+
+  }
+  finally {
+    generacionEvaluacionEnCurso = false;
+  }
+}
+
+
+/* ==================================================
+MOSTRAR AVISO DEL COMPONENTE TP
+================================================== */
+
+function mostrarAvisoTP(rubro) {
+
+  if (!esComponenteTP(rubro)) return;
+
+  const contenedor = document.getElementById(
+    "contenidoSistemaEvaluacion"
+  );
+
+  const peso = Number(rubro.peso);
+
+  contenedor.innerHTML = `
+    <div style="
+      background:#e9f4f1;
+      border:1px solid #b9d8cd;
+      border-radius:8px;
+      padding:20px;
+      margin:20px 0;
+      color:#004f3f;
+    ">
+      <h3>Información sobre el componente TP</h3>
+
+      <p>
+        El Trabajo Práctico (TP) corresponde a la
+        calificación del laboratorio o práctica
+        asociada a esta asignatura.
+      </p>
+
+      <p>
+        <strong>Ponderación del TP:
+        ${peso} puntos.</strong>
+      </p>
+
+      <p>
+        La guía docente del laboratorio o práctica
+        se elabora de manera independiente mediante
+        la modalidad Rubro Único, sobre 100 puntos.
+      </p>
+
+      <p>
+        El docente registrará posteriormente la
+        calificación ponderada del TP en el
+        sistema institucional.
+      </p>
+
+      <p>
+        Este componente no requiere generar
+        actividades ni instrumentos de evaluación
+        en la presente guía.
+      </p>
+
+      <button
+        type="button"
+        onclick="continuarDespuesTP()"
+        style="
+          background:#006b50;
+          color:white;
+          border:0;
+          padding:12px 20px;
+          border-radius:8px;
+          cursor:pointer;
+          font-weight:600;
+        "
+      >
+        Continuar a Evaluación Final →
+      </button>
+    </div>
+  `;
+}
+
+async function continuarDespuesTP() {
+
+  const rubro = obtenerSiguienteRubroEvaluacion();
+
+  if (!esComponenteTP(rubro)) return;
+
+  if (!await registrarTPExterno(rubro)) return;
+
+  const siguienteRubro =
+    obtenerSiguienteRubroEvaluacion();
+
+  if (siguienteRubro) {
+    generarRubroEvaluacion(siguienteRubro);
+  } else {
+    mostrarVistaFinalSistemaEvaluacion();
+  }
+}
+
+    
+async function generarRubroEvaluacion(rubro){
+
+  if(!rubro){
+    mostrarError(
+      "No se encontró la configuración del rubro de evaluación."
+    );
+    return;
+  }
+
+  
+  // TP es un componente externo.
+  // Nunca debe enviarse al servicio de IA.
+  if (esComponenteTP(rubro)) {
+    mostrarAvisoTP(rubro);
+    return;
+  }
+
+  
+  if (generacionEvaluacionEnCurso) return;
+  generacionEvaluacionEnCurso = true;
+
+  const contenedor =
+    document.getElementById("contenidoSistemaEvaluacion");
+
+  try {
+
+    const indiceRubro =
+      datosPaso1.evaluacion.rubros.findIndex(
+        item => item.nombre === rubro.nombre
+      );
+
+    
+const rubrosConfigurados =
+  datosPaso1.evaluacion.rubros;
+
+let rubroAnterior = null;
+
+for (let i = indiceRubro - 1; i >= 0; i--) {
+
+  const candidato = rubrosConfigurados[i];
+
+  if (esComponenteTP(candidato)) {
+    continue;
+  }
+
+  rubroAnterior = candidato;
+  break;
+}
+
+
+    const contexto =
+      prepararContextoIAEvaluacion(
+        rubro,
+        rubroAnterior
+      );
+
+    mostrarEsperaEvaluacion(rubro.nombre);
+
+    const respuesta = await fetch(
+      "https://guia-docente-unphu-api.jortega-cc4.workers.dev/generar-sistema-evaluacion",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(contexto)
+      }
+    );
+
+    
+let resultado;
+
+try {
+  resultado = await respuesta.json();
+} catch (errorJSON) {
+  console.error(
+    "Respuesta no válida del servidor:",
+    respuesta.status,
+    errorJSON
+  );
+
+  throw new Error(
+    "El servidor devolvió una respuesta no válida. " +
+    "Código HTTP: " + respuesta.status +
+    ". Puede intentar nuevamente."
+  );
+}
+
+ if (!respuesta.ok || !resultado?.correcto) {
+
+  console.error(
+    "Error del servidor al generar evaluación:",
+    {
+      codigoHTTP: respuesta.status,
+      rubro: rubro.nombre,
+      detalle: resultado.error || "Sin detalle"
+    }
+  );
+
+  if (respuesta.status === 500) {
+    throw new Error(
+      "El servidor presentó un error temporal (HTTP 500). " +
+      "Puede intentar generar nuevamente este acumulado."
+    );
+  }
+
+  throw new Error(
+    resultado.error ||
+    "No fue posible generar la propuesta de evaluación. " +
+    "Código HTTP: " + respuesta.status
+  );
+}
+
+
+    console.log(
+      "Propuesta generada para " + rubro.nombre + ":",
+      resultado.propuesta
+    );
+
+    datosPaso1.sistemaEvaluacion =
+      datosPaso1.sistemaEvaluacion || {};
+
+    datosPaso1.sistemaEvaluacion.propuestaActual =
+      resultado.propuesta;
+
+    const respaldo =
+      JSON.parse(
+        leerV2("respaldoGuiaDocente")
+      );
+
+    respaldo.datosGuia =
+      datosPaso1;
+
+    await guardarV2(
+      "respaldoGuiaDocente",
+      JSON.stringify(respaldo)
+    );
+
+    mostrarTablaEvaluacion(
+      resultado.propuesta
+    );
+
+  }
+  
+  catch(error){
+
+    console.error(
+      "Error al generar el rubro " + rubro.nombre + ":",
+      error
+    );
+
+    contenedor.innerHTML = `
+      <div style="
+        padding:20px;
+        border:1px solid #b9d8cd;
+        border-left:4px solid #006b54;
+        border-radius:8px;
+        background:#e9f4f1;
+        color:#004f3f;
+      ">
+        <h3>Generación temporalmente interrumpida</h3>
+
+        <p id="mensajeRubroInterrumpido"></p>
+
+        <p>
+          Los acumulados previamente aceptados
+          se mantienen guardados.
+          No es necesario comenzar nuevamente.
+        </p>
+
+        <button
+          type="button"
+          id="btnReintentarRubro"
+          style="
+            padding:12px 20px;
+            background:#006b54;
+            color:white;
+            border:none;
+            border-radius:6px;
+            font-weight:bold;
+            cursor:pointer;
+          "
+        >
+          Reintentar generación
+        </button>
+      </div>
+    `;
+
+document.getElementById(
+  "mensajeRubroInterrumpido"
+).textContent =
+  "No fue posible completar la propuesta de " +
+  rubro.nombre + ". " +
+  (error.message ||
+    "Puede intentar nuevamente sin perder los avances guardados.");
+
+    const btnReintentar =
+      document.getElementById("btnReintentarRubro");
+
+    
+    btnReintentar.onclick = function(){
+
+      btnReintentar.disabled = true;
+
+      generarRubroEvaluacion(rubro);
+
+    };
+  }
+  finally {
+    generacionEvaluacionEnCurso = false;
+  }
+
+}
+
+    
+    async function mostrarSistemaEvaluacion(){
+
+      document
+        .getElementById("cargando")
+        .style.display = "none";
+
+      document
+        .getElementById("errorEvaluacion")
+        .style.display = "none";
+
+      document
+        .getElementById("sistemaEvaluacion")
+        .style.display = "block";
+
+      const rubrosConfigurados =
+         datosPaso1.evaluacion?.rubros || [];
+
+      const rubrosAceptadosGuardados =
+         datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+      if(
+  rubrosConfigurados.length > 0 &&
+  rubrosAceptadosGuardados.length === rubrosConfigurados.length
+){
+
+  if(
+    datosPaso1.instrumentosEvaluacion
+      ?.sistemaEvaluacionCompletado !== true
+  ){
+
+    const datosInstrumentos =
+      prepararDatosInstrumentosEvaluacion();
+
+    if(datosInstrumentos){
+
+      datosPaso1.instrumentosEvaluacion =
+        datosPaso1.instrumentosEvaluacion || {};
+
+      datosPaso1.instrumentosEvaluacion.fuente =
+        datosInstrumentos;
+
+      datosPaso1.instrumentosEvaluacion
+        .sistemaEvaluacionCompletado = true;
+
+      const respaldoActualizado =
+        JSON.parse(
+          leerV2("respaldoGuiaDocente")
+        );
+
+      respaldoActualizado.datosGuia =
+        datosPaso1;
+
+      await guardarV2(
+        "respaldoGuiaDocente",
+        JSON.stringify(respaldoActualizado)
+      );
+
+    }
+
+  }
+
+  mostrarVistaFinalSistemaEvaluacion();
+  return;
+
+}
+
+      const actividadesCronograma =
+        prepararActividadesCronograma();
+
+      console.log(
+         "Actividades recuperadas para el sistema de evaluación:",
+         actividadesCronograma
+       );
+
+      const primerRubro =
+        obtenerPrimerRubroEvaluacion();
+
+      console.log(
+       "Primer rubro de evaluación:",
+       primerRubro
+      );
+      const resumen = document.getElementById("resumenAsignatura");
+
+resumen.innerHTML = `
+  <p><strong>Asignatura:</strong> ${datosPaso1.configuracion?.nombreAsignatura || ""}</p>
+  <p><strong>Código:</strong> ${datosPaso1.configuracion?.codigoAsignatura || ""}</p>
+`;
+
+  const propuestaGuardada =
+  datosPaso1.sistemaEvaluacion?.propuestaActual || null;
+
+const rubrosAceptados =
+  datosPaso1.sistemaEvaluacion?.rubrosAceptados || [];
+
+const propuestaYaAceptada =
+  propuestaGuardada
+    ? rubrosAceptados.some(
+        rubro =>
+          rubro.rubro === propuestaGuardada.rubro
+      )
+    : false;
+
+if(
+  propuestaGuardada &&
+  !propuestaYaAceptada
+){
+
+  console.log(
+    "Mostrando propuesta de evaluación guardada."
+  );
+
+  mostrarTablaEvaluacion(
+    propuestaGuardada
+  );
+
+} else {
+
+  const siguienteRubro =
+    obtenerSiguienteRubroEvaluacion();
+
+  
+if (siguienteRubro) {
+
+  if (esComponenteTP(siguienteRubro)) {
+
+    console.log(
+      "Mostrando aviso del componente TP:",
+      siguienteRubro.nombre
+    );
+
+    mostrarAvisoTP(siguienteRubro);
+
+  } else {
+
+    console.log(
+      "Generando siguiente rubro:",
+      siguienteRubro.nombre
+    );
+
+    generarRubroEvaluacion(
+      siguienteRubro
+    );
+
+  }
+
+} else {
+
+
+  console.log(
+    "Todos los rubros de evaluación han sido completados."
+  );
+
+  mostrarVistaFinalSistemaEvaluacion();
+
+}
+
+}   
+      
+    }
+
+
+    function mostrarError(mensaje){
+
+      document
+        .getElementById("cargando")
+        .style.display = "none";
+
+      document
+        .getElementById("sistemaEvaluacion")
+        .style.display = "none";
+
+      document
+        .getElementById("errorEvaluacion")
+        .style.display = "block";
+
+      document
+        .getElementById("mensajeErrorEvaluacion")
+        .textContent = mensaje;
+
+    }
+
+
+    iniciarV2();
+
+  </script>
+
+</body>
+
+</html>
