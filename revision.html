@@ -1,0 +1,7586 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+
+  <script src="https://unpkg.com/docx@9.5.1/dist/index.iife.js"></script>
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>V2 · 
+    Revisión de la Guía Docente · Guía Docente UNPHU IA
+  </title>
+
+  <style>
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7f6;
+    color: #243238;
+  }
+
+  header {
+    background: #006b54;
+    color: #ffffff;
+    padding: 24px 8%;
+  }
+
+    .header-contenido {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.logo-unphu {
+  width: 190px;
+  height: auto;
+  display: block;
+  background: #ffffff;
+  border-radius: 6px;
+}
+
+.header-texto {
+  padding-left: 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+  header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  header p {
+    margin: 6px 0 0;
+    font-size: 16px;
+  }
+
+  main {
+    width: 84%;
+    max-width: 1100px;
+    margin: 40px auto;
+  }
+
+  section {
+    background: #ffffff;
+    border: 1px solid #dce5e2;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow:
+      0 5px 18px
+      rgba(0, 0, 0, 0.05);
+  }
+
+  h2 {
+    margin-top: 0;
+    color: #004f3f;
+  }
+
+  h3 {
+    color: #004f3f;
+  }
+
+  a {
+    color: #006b54;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  button {
+    background: #006b54;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #005443;
+  }
+
+  #resultadoRevision > div {
+    border-radius: 8px;
+    background: #fafcfc;
+  }
+
+  #guiaFinalizada p {
+    line-height: 1.6;
+  }
+
+  #errorRevision {
+    border-left: 5px solid #b42318;
+  }
+
+  @media (max-width: 700px) {
+
+    main {
+      width: 92%;
+      margin: 24px auto;
+    }
+
+    header {
+      padding: 22px 4%;
+    }
+
+    .header-contenido {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.logo-unphu {
+  width: 170px;
+}
+
+.header-texto {
+  padding-left: 0;
+  border-left: none;
+}
+
+    header h1 {
+      font-size: 24px;
+    }
+
+    section {
+      padding: 20px;
+    }
+
+    button {
+      width: 100%;
+    }
+
+  }
+
+</style>
+  
+</head>
+
+<body>
+
+ <header>
+
+  <div class="header-contenido">
+
+    <img
+      src="logo-unphu.png"
+      alt="Universidad Nacional Pedro Henríquez Ureña"
+      class="logo-unphu"
+    >
+
+    <div class="header-texto">
+
+      <h1>
+        Guía Docente UNPHU IA
+      </h1>
+
+      <p>
+        Revisión y Finalización de la Guía Docente
+      </p>
+
+    </div>
+
+  </div>
+
+</header>
+
+  <main>
+<div id="avisoV2" role="status" style="padding:10px;text-align:center;background:#edf7f3;color:#005b48">V2 · Revisión</div>
+
+    <section id="cargando">
+
+      <h2>
+        Revisando la Guía Docente...
+      </h2>
+
+      <p>
+        Se está recuperando la información elaborada
+        en las etapas anteriores.
+      </p>
+
+    </section>
+
+<section
+  id="revisionGuia"
+  style="display:none;"
+>
+
+  <a href="instrumentos.html">
+    ← Volver a Instrumentos de Evaluación
+  </a>
+
+  <h2>
+    XII. Revisión integral de la Guía Docente
+  </h2>
+
+  <div id="resumenGuia"></div>
+
+  <h3>
+    Estado de la Guía Docente
+  </h3>
+
+  <div id="resultadoRevision"></div>
+
+  <div
+    id="accionesFinalizacion"
+    style="
+      display:none;
+      margin-top:25px;
+    "
+  >
+
+    <div
+  style="
+    margin-bottom:20px;
+    padding:18px;
+    border:1px solid #dce5e2;
+    border-radius:8px;
+    background:#f8fbf9;
+  "
+>
+
+  <label
+    for="normaBibliografica"
+    style="
+      display:block;
+      margin-bottom:10px;
+      font-weight:bold;
+      color:#004f3f;
+    "
+  >
+    Norma bibliográfica para la guía docente
+  </label>
+
+  <select
+    id="normaBibliografica"
+    style="
+      width:100%;
+      padding:10px;
+      border:1px solid #cccccc;
+      border-radius:6px;
+      font-size:14px;
+      background:#ffffff;
+    "
+  >
+
+    <option value="APA7">
+      APA 7.ª edición
+    </option>
+
+    <option value="VANCOUVER">
+      Vancouver
+    </option>
+
+  </select>
+
+  <p
+    style="
+      margin-top:10px;
+      margin-bottom:0;
+      font-size:13px;
+      color:#555555;
+    "
+  >
+    Seleccione Vancouver para Medicina,
+    Odontología, Farmacia, Veterinaria
+    y Técnico Superior Oftálmico.
+    Para las demás carreras, utilice APA 7.
+  </p>
+
+</div>
+
+    <button
+      type="button"
+      id="btnFinalizarGuia"
+    >
+      Finalizar Guía Docente
+    </button>
+
+  </div>
+
+</section>
+
+    <section
+  id="guiaFinalizada"
+  style="
+    display:none;
+    margin-top:25px;
+  "
+>
+
+  <h2>
+    Guía Docente finalizada
+  </h2>
+
+  <p>
+    La Guía Docente ha sido revisada y finalizada
+    correctamente. Toda la información elaborada
+    permanece guardada.
+  </p>
+
+  <div
+    style="
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:20px;
+    "
+  >
+
+    <button
+      type="button"
+      id="btnDescargarGuia"
+    >
+      Descargar Guía Docente
+    </button>
+
+    <button
+      type="button"
+      id="btnVolverGuia"
+    >
+      Volver a la guía
+    </button>
+
+    <button
+      type="button"
+      id="btnNuevaGuia"
+    >
+      Crear nueva Guía Docente
+    </button>
+
+  </div>
+
+</section>
+
+<section
+  id="errorRevision"
+  style="display:none;"
+>
+
+  <h2>
+    No se puede revisar la Guía Docente
+  </h2>
+
+  <p id="mensajeErrorRevision"></p>
+
+  <a href="index.html">
+    Volver al inicio
+  </a>
+
+</section>
+
+  </main>
+
+<script src="catalogo-academico.js"></script>
+<script src="database.js"></script>
+<script src="storage.js"></script>
+<script src="migration.js"></script>
+<script>
+
+let datosGuia = null;
+let respaldoGuia = null;
+
+
+async function cargarDatosRevision(){
+
+  /*
+    COMPROBAR SI SE ESTÁ ABRIENDO
+    UNA GUÍA FINALIZADA DESDE
+    "MIS GUÍAS"
+  */
+
+  const parametros =
+    new URLSearchParams(
+      window.location.search
+    );
+
+
+  const idGuiaFinalizada =
+    parametros.get(
+      "guia"
+    );
+  
+if(idGuiaFinalizada){
+
+  document
+    .getElementById(
+      "btnNuevaGuia"
+    )
+    .style.display =
+      "none";
+
+
+  document
+    .getElementById(
+      "btnVolverGuia"
+    )
+    .textContent =
+      "Volver a Mis guías";
+
+}
+
+  if(idGuiaFinalizada){
+
+    try{
+
+      let guiaFinalizada = await GuiaStorage.obtenerFinalizada(idGuiaFinalizada);
+      if (!guiaFinalizada && String(Number(idGuiaFinalizada)) === idGuiaFinalizada && Number.isFinite(Number(idGuiaFinalizada)))
+        guiaFinalizada = await GuiaStorage.obtenerFinalizada(Number(idGuiaFinalizada));
+
+      if(
+        !guiaFinalizada ||
+        !guiaFinalizada.datosGuia
+      ){
+
+        mostrarErrorRevision(
+          "No fue posible localizar la Guía Docente finalizada seleccionada."
+        );
+
+        return;
+      }
+
+
+      /*
+        IMPORTANTE:
+        SE CARGA DIRECTAMENTE DESDE
+        EL HISTORIAL.
+
+        NO SE MODIFICA
+        respaldoGuiaDocente.
+      */
+
+      datosGuia =
+        guiaFinalizada.datosGuia;
+
+
+      respaldoGuia = {
+        datosGuia:
+          datosGuia,
+
+        estadoGuia:
+          "finalizada",
+
+        fechaFinalizacion:
+          guiaFinalizada
+            .fechaFinalizacion,
+
+        origen:
+          "guiasFinalizadas",
+
+        idGuiaFinalizada:
+          guiaFinalizada.id
+      };
+
+
+      console.log(
+        "Guía finalizada recuperada desde Mis guías:",
+        datosGuia
+      );
+
+
+      document
+        .getElementById(
+          "cargando"
+        )
+        .style.display =
+          "none";
+
+
+      document
+        .getElementById(
+          "revisionGuia"
+        )
+        .style.display =
+          "none";
+
+
+      document
+        .getElementById(
+          "errorRevision"
+        )
+        .style.display =
+          "none";
+
+
+      document
+        .getElementById(
+          "guiaFinalizada"
+        )
+        .style.display =
+          "block";
+
+
+      return;
+
+    }
+    catch(error){
+
+      console.error(
+        "Error al recuperar la Guía Docente finalizada:",
+        error
+      );
+
+
+      mostrarErrorRevision(
+        "No fue posible recuperar correctamente la Guía Docente finalizada."
+      );
+
+
+      return;
+
+    }
+
+  }
+
+
+  /*
+    MODO NORMAL:
+    GUÍA ACTUAL EN ELABORACIÓN
+  */
+
+  const respaldo = await GuiaStorage.obtenerActivo();
+  if (await GuiaStorage.obtener('respaldos',recV2)) {
+    mostrarErrorRevision('Hay una sincronización pendiente. Regrese al sistema de evaluación.');
+    return;
+  }
+
+  if(!respaldo){
+
+    mostrarErrorRevision(
+      "No se encontró una Guía Docente previamente elaborada."
+    );
+
+    return;
+
+  }
+
+
+  try{
+
+    baseV2 = structuredClone(respaldo);
+    respaldoGuia = respaldo;
+    if (edicionV2()) {
+      originalV2 = respaldo.idGuiaFinalizada != null ?
+        await GuiaStorage.obtenerFinalizada(respaldo.idGuiaFinalizada) : null;
+      if (!originalV2 || (respaldo.revisionHistorica != null &&
+          respaldo.revisionHistorica !== originalV2.fechaActualizacion)) {
+        mostrarErrorRevision('El original ya no existe o cambió. Vuelva a abrir la guía desde Mis guías.');
+        return;
+      }
+    }
+    document.getElementById('normaBibliografica').value =
+      respaldo.datosGuia?.normaBibliografica === 'VANCOUVER' ? 'VANCOUVER' : 'APA7';
+
+    datosGuia =
+      respaldoGuia.datosGuia;
+
+    /*
+  ADAPTAR EL BOTÓN CUANDO SE EDITA
+  UNA GUÍA HISTÓRICA FINALIZADA
+*/
+
+const esEdicionGuiaFinalizada = edicionV2();
+
+const btnFinalizarGuia =
+  document.getElementById("btnFinalizarGuia");
+
+if (btnFinalizarGuia) {
+  btnFinalizarGuia.textContent =
+    esEdicionGuiaFinalizada
+      ? "Guardar modificaciones"
+      : "Finalizar Guía Docente";
+}
+
+
+    if(!datosGuia){
+
+      mostrarErrorRevision(
+        "El respaldo de la Guía Docente no contiene información válida."
+      );
+
+      return;
+
+    }
+
+
+    console.log(
+      "Datos recuperados para revisión:",
+      datosGuia
+    );
+
+
+    if (
+  datosGuia.estadoGuia === "finalizada" &&
+  !edicionV2()
+
+
+
+) {
+
+      document
+        .getElementById(
+          "cargando"
+        )
+        .style.display =
+          "none";
+
+
+      document
+        .getElementById(
+          "revisionGuia"
+        )
+        .style.display =
+          "none";
+
+
+      document
+        .getElementById(
+          "errorRevision"
+        )
+        .style.display =
+          "none";
+
+
+      document
+        .getElementById(
+          "guiaFinalizada"
+        )
+        .style.display =
+          "block";
+
+
+      return;
+
+    }
+
+
+    mostrarResumenRevision();
+
+  }
+  catch(error){
+
+    console.error(
+      "Error al recuperar la Guía Docente:",
+      error
+    );
+
+
+    mostrarErrorRevision(
+      "No fue posible recuperar correctamente la información de la Guía Docente."
+    );
+
+  }
+
+}
+
+function validarCronogramaRevision(){
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const cronograma = fuente?.cronograma;
+  if (!Array.isArray(datosGuia?.cronograma) || !mismoV2(datosGuia.cronograma,cronograma))
+    return {estado:'error',titulo:'Cronograma',mensaje:'El cronograma principal y la copia de Instrumentos no coinciden. Revise la sincronización en Evaluación.'};
+
+
+  if(
+    !Array.isArray(cronograma) ||
+    cronograma.length === 0
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Cronograma",
+      mensaje:
+        "No se encontró un cronograma académico válido."
+    };
+
+  }
+
+
+  return {
+    estado: "correcto",
+    titulo: "Cronograma",
+    mensaje:
+      `Cronograma disponible con ${cronograma.length} semana(s).`
+  };
+
+}
+
+  function validarREARevision(){
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const rea =
+    fuente?.reaOficiales;
+
+
+  if(
+    !Array.isArray(rea) ||
+    rea.length === 0
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Resultados de Aprendizaje (REA)",
+      mensaje:
+        "No se encontraron Resultados de Aprendizaje asociados a la Guía Docente."
+    };
+
+  }
+
+
+  const reaInvalidos =
+    rea.filter(
+      item =>
+        !item ||
+        (
+          typeof item === "string" &&
+          item.trim() === ""
+        )
+    );
+
+
+  if(reaInvalidos.length > 0){
+
+    return {
+      estado: "advertencia",
+      titulo: "Resultados de Aprendizaje (REA)",
+      mensaje:
+        "Se encontraron REA, pero existen registros incompletos que deben revisarse."
+    };
+
+  }
+
+
+  return {
+    estado: "correcto",
+    titulo: "Resultados de Aprendizaje (REA)",
+    mensaje:
+      `Se encontraron ${rea.length} Resultado(s) de Aprendizaje asociados a la asignatura.`
+  };
+
+}
+
+function validarSistemaEvaluacionRevision(){
+
+  const instrumentosEvaluacion =
+    datosGuia
+      ?.instrumentosEvaluacion;
+
+
+  if(!instrumentosEvaluacion){
+
+    return {
+      estado: "error",
+      titulo: "Sistema de Evaluación",
+      mensaje:
+        "No se encontró información del Sistema de Evaluación."
+    };
+
+  }
+
+
+  if(
+    instrumentosEvaluacion
+      .sistemaEvaluacionCompletado !== true
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Sistema de Evaluación",
+      mensaje:
+        "El Sistema de Evaluación no ha sido completado."
+    };
+
+  }
+
+
+  const rubros =
+    instrumentosEvaluacion
+      ?.fuente
+      ?.sistemaEvaluacion
+      ?.rubrosAceptados;
+
+
+  if(
+    !Array.isArray(rubros) ||
+    rubros.length === 0
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Sistema de Evaluación",
+      mensaje:
+        "No se encontraron rubros de evaluación aceptados."
+    };
+
+  }
+
+
+  const rubrosIncompletos =
+    rubros.filter(
+      rubro =>
+        !rubro ||
+        !Array.isArray(rubro.actividades) ||
+        rubro.actividades.length === 0
+    );
+
+
+  if(rubrosIncompletos.length > 0){
+
+    return {
+      estado: "advertencia",
+      titulo: "Sistema de Evaluación",
+      mensaje:
+        `El Sistema de Evaluación contiene ${rubrosIncompletos.length} rubro(s) sin actividades asociadas.`
+    };
+
+  }
+
+
+  return {
+    estado: "correcto",
+    titulo: "Sistema de Evaluación",
+    mensaje:
+      `Sistema de Evaluación completado con ${rubros.length} rubro(s) aceptado(s).`
+  };
+
+}  
+
+function validarInstrumentosRevision(){
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const rubros =
+    fuente
+      ?.sistemaEvaluacion
+      ?.rubrosAceptados;
+
+
+  const elaborados =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.elaborados;
+
+
+  if(
+    !Array.isArray(rubros) ||
+    rubros.length === 0
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Instrumentos de Evaluación",
+      mensaje:
+        "No fue posible determinar los instrumentos requeridos porque no existen rubros de evaluación válidos."
+    };
+
+  }
+
+
+  let totalRequeridos = 0;
+  let totalElaborados = 0;
+
+
+  rubros.forEach(
+    (rubro, indiceRubro) => {
+
+      const actividades =
+        Array.isArray(rubro?.actividades)
+          ? rubro.actividades
+          : [];
+
+
+      actividades.forEach(
+        (actividad, indiceActividad) => {
+
+          const instrumentos =
+            Array.isArray(actividad?.instrumentos)
+              ? actividad.instrumentos
+              : [];
+
+
+          instrumentos.forEach(
+            (instrumento, indiceInstrumento) => {
+
+              totalRequeridos++;
+
+          const encontrado =
+           Array.isArray(elaborados) &&
+           elaborados.some(
+            elaborado =>
+              elaborado?.rubro === rubro?.rubro &&
+              elaborado?.indiceActividad === indiceActividad &&
+              elaborado?.indiceInstrumento === indiceInstrumento
+            );
+
+              if(encontrado){
+                totalElaborados++;
+              }
+
+            }
+          );
+
+        }
+      );
+
+    }
+  );
+
+
+  if(totalRequeridos === 0){
+
+    return {
+      estado: "error",
+      titulo: "Instrumentos de Evaluación",
+      mensaje:
+        "El Sistema de Evaluación no contiene instrumentos requeridos."
+    };
+
+  }
+
+
+  if(totalElaborados < totalRequeridos){
+
+    return {
+      estado: "error",
+      titulo: "Instrumentos de Evaluación",
+      mensaje:
+        `Se han elaborado ${totalElaborados} de ${totalRequeridos} instrumento(s) requeridos. Faltan ${totalRequeridos - totalElaborados}.`
+    };
+
+  }
+
+
+  return {
+    estado: "correcto",
+    titulo: "Instrumentos de Evaluación",
+    mensaje:
+      `Los ${totalRequeridos} instrumento(s) requeridos han sido elaborados.`
+  };
+
+}
+
+  function validarCoherenciaTransversalRevision(){
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const cronograma =
+    fuente?.cronograma;
+
+
+  const reaOficiales =
+    fuente?.reaOficiales;
+
+
+  const rubros =
+    fuente
+      ?.sistemaEvaluacion
+      ?.rubrosAceptados;
+
+
+  if(
+    !Array.isArray(cronograma) ||
+    !Array.isArray(reaOficiales) ||
+    !Array.isArray(rubros)
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Coherencia de la Guía Docente",
+      mensaje:
+        "No existen datos suficientes para comprobar la coherencia entre el cronograma, los REA y el sistema de evaluación."
+    };
+
+  }
+
+
+  const semanasCronograma =
+    cronograma.map(
+      item => Number(item?.semana)
+    );
+
+
+  let actividadesRevisadas = 0;
+  let actividadesSemanaInvalida = 0;
+  let referenciasREAInvalidas = 0;
+
+
+  rubros.forEach(
+    rubro => {
+
+      const actividades =
+        Array.isArray(rubro?.actividades)
+          ? rubro.actividades
+          : [];
+
+
+      actividades.forEach(
+        actividad => {
+
+          actividadesRevisadas++;
+
+
+          if(
+            !semanasCronograma.includes(
+              Number(actividad?.semana)
+            )
+          ){
+            actividadesSemanaInvalida++;
+          }
+
+
+          const codigosREA =
+            Array.isArray(actividad?.codigosREA)
+              ? actividad.codigosREA
+              : [];
+
+
+          codigosREA.forEach(
+            codigo => {
+
+              const existeREA =
+                reaOficiales.some(
+                  rea => {
+
+                    if(typeof rea === "string"){
+                      return rea.includes(codigo);
+                    }
+
+                    return (
+                      rea?.codigo === codigo ||
+                      rea?.id === codigo
+                    );
+
+                  }
+                );
+
+
+              if(!existeREA){
+                referenciasREAInvalidas++;
+              }
+
+            }
+          );
+
+        }
+      );
+
+    }
+  );
+
+
+  if(actividadesRevisadas === 0){
+
+    return {
+      estado: "error",
+      titulo: "Coherencia de la Guía Docente",
+      mensaje:
+        "No existen actividades evaluativas para comprobar la coherencia de la Guía Docente."
+    };
+
+  }
+
+
+  if(
+    actividadesSemanaInvalida > 0 ||
+    referenciasREAInvalidas > 0
+  ){
+
+    return {
+      estado: "error",
+      titulo: "Coherencia de la Guía Docente",
+      mensaje:
+        `Se detectaron ${actividadesSemanaInvalida} actividad(es) fuera del cronograma y ${referenciasREAInvalidas} referencia(s) a REA no válidas.`
+    };
+
+  }
+
+
+  return {
+    estado: "correcto",
+    titulo: "Coherencia de la Guía Docente",
+    mensaje:
+      `Las ${actividadesRevisadas} actividad(es) evaluativas mantienen correspondencia con las semanas del cronograma y los REA de la asignatura.`
+  };
+
+}
+  
+function mostrarResumenRevision(){
+
+  document
+    .getElementById("cargando")
+    .style.display = "none";
+
+  document
+    .getElementById("errorRevision")
+    .style.display = "none";
+
+  document
+    .getElementById("revisionGuia")
+    .style.display = "block";
+
+
+  const resumen =
+    document.getElementById(
+      "resumenGuia"
+    );
+
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const asignatura =
+    fuente?.asignatura || {};
+
+
+  resumen.innerHTML = `
+
+    <p>
+      <strong>Asignatura:</strong>
+      ${asignatura.nombre || ""}
+    </p>
+
+    <p>
+      <strong>Código:</strong>
+      ${asignatura.codigo || ""}
+    </p>
+
+  `;
+
+const resultadoCronograma =
+  validarCronogramaRevision();
+
+const resultadoREA =
+  validarREARevision();
+
+const resultadoSistemaEvaluacion =
+  validarSistemaEvaluacionRevision();
+
+const resultadoInstrumentos =
+  validarInstrumentosRevision();
+
+const resultadoCoherencia =
+  validarCoherenciaTransversalRevision();
+
+ const resultadosRevision = [
+  resultadoCronograma,
+  resultadoREA,
+  resultadoSistemaEvaluacion,
+  resultadoInstrumentos,
+  resultadoCoherencia
+];
+
+
+const existenErrores =
+  resultadosRevision.some(
+    item => item.estado === "error"
+  );
+
+
+const existenAdvertencias =
+  resultadosRevision.some(
+    item => item.estado === "advertencia"
+  ); 
+
+const resultado =
+  document.getElementById(
+    "resultadoRevision"
+  );
+
+
+
+const obtenerSimboloEstado =
+  estado => {
+
+    if(estado === "correcto"){
+      return "✅";
+    }
+
+    if(estado === "advertencia"){
+      return "⚠️";
+    }
+
+    return "❌";
+
+  };
+
+  resultado.innerHTML = `
+
+  <div
+    style="
+      border:1px solid #cccccc;
+      padding:15px;
+      margin-top:12px;
+    "
+  >
+
+    <strong>
+      ${obtenerSimboloEstado(resultadoCronograma.estado)}
+      ${resultadoCronograma.titulo}
+    </strong>
+
+    <p>
+      ${resultadoCronograma.mensaje}
+    </p>
+
+  </div>
+
+
+  <div
+    style="
+      border:1px solid #cccccc;
+      padding:15px;
+      margin-top:12px;
+    "
+  >
+
+    <strong>
+      ${obtenerSimboloEstado(resultadoREA.estado)}
+      ${resultadoREA.titulo}
+    </strong>
+
+    <p>
+      ${resultadoREA.mensaje}
+    </p>
+
+  </div>
+
+  <div
+    style="
+      border:1px solid #cccccc;
+      padding:15px;
+      margin-top:12px;
+    "
+  >
+
+    <strong>
+      ${obtenerSimboloEstado(resultadoSistemaEvaluacion.estado)}
+      ${resultadoSistemaEvaluacion.titulo}
+    </strong>
+
+    <p>
+      ${resultadoSistemaEvaluacion.mensaje}
+    </p>
+
+  </div>
+
+    <div
+    style="
+      border:1px solid #cccccc;
+      padding:15px;
+      margin-top:12px;
+    "
+  >
+
+    <strong>
+      ${obtenerSimboloEstado(resultadoInstrumentos.estado)}
+      ${resultadoInstrumentos.titulo}
+    </strong>
+
+    <p>
+      ${resultadoInstrumentos.mensaje}
+    </p>
+
+  </div>
+
+    <div
+    style="
+      border:1px solid #cccccc;
+      padding:15px;
+      margin-top:12px;
+    "
+  >
+
+    <strong>
+      ${obtenerSimboloEstado(resultadoCoherencia.estado)}
+      ${resultadoCoherencia.titulo}
+    </strong>
+
+    <p>
+      ${resultadoCoherencia.mensaje}
+    </p>
+
+  </div>
+
+`;
+
+const accionesFinalizacion =
+  document.getElementById(
+    "accionesFinalizacion"
+  );
+
+
+if(!existenErrores){
+
+  const estadoFinal =
+    document.createElement("div");
+
+  estadoFinal.style.marginTop = "25px";
+  estadoFinal.style.padding = "15px";
+  estadoFinal.style.border = "1px solid #cccccc";
+
+
+  if(existenAdvertencias){
+
+    estadoFinal.innerHTML = `
+      <strong>
+        ⚠️ Guía lista para finalizar con advertencias
+      </strong>
+
+      <p>
+        La Guía Docente no presenta errores que impidan
+        su finalización, pero contiene aspectos que conviene
+        revisar.
+      </p>
+    `;
+
+  }
+  else{
+
+    estadoFinal.innerHTML = `
+      <strong>
+        ✅ Guía lista para finalizar
+      </strong>
+
+      <p>
+        La revisión integral se completó correctamente.
+        La Guía Docente puede ser finalizada.
+      </p>
+    `;
+
+  }
+
+
+  resultado.appendChild(
+    estadoFinal
+  );
+
+  accionesFinalizacion.style.display =
+    "block";
+
+}
+else{
+
+  accionesFinalizacion.style.display =
+    "none";
+
+}  
+
+}
+
+
+async function solicitarAutorizacionEliminarGuia(guia) {
+  const datos = guia?.datosGuia || {};
+  const asignatura =
+    datos?.instrumentosEvaluacion?.fuente?.asignatura || {};
+
+  const nombre =
+    asignatura.nombre ||
+    datos?.configuracion?.nombreAsignatura ||
+    "Guía Docente";
+
+  const codigo =
+    asignatura.codigo ||
+    datos?.configuracion?.codigoAsignatura ||
+    "No disponible";
+
+  const fecha = guia.fechaFinalizacion
+    ? new Date(guia.fechaFinalizacion).toLocaleString("es-DO")
+    : "No disponible";
+
+  return new Promise(resolve => {
+    const fondo = document.createElement("div");
+    fondo.style.cssText =
+      "position:fixed;inset:0;z-index:99999;" +
+      "background:rgba(0,0,0,.65);display:flex;" +
+      "align-items:center;justify-content:center;padding:16px;";
+
+    const panel = document.createElement("div");
+    panel.style.cssText =
+      "background:white;color:#243238;max-width:540px;" +
+      "width:100%;max-height:90vh;overflow:auto;" +
+      "border-radius:12px;padding:24px;" +
+      "box-shadow:0 12px 40px #0004;";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = "⚠️ Almacenamiento insuficiente";
+
+    const aviso = document.createElement("p");
+    aviso.textContent =
+      "Para guardar la nueva guía, es necesario retirar " +
+      "la guía finalizada más antigua del historial de este " +
+      "navegador. Antes de autorizarlo, ábrala y descargue " +
+      "una copia en Word. Esta acción no se puede deshacer " +
+      "desde la aplicación.";
+
+    const info = document.createElement("p");
+    info.style.cssText =
+      "padding:12px;background:#f4f7f6;" +
+      "border-radius:8px;white-space:pre-line;";
+
+    info.textContent =
+      `Asignatura: ${nombre}\n` +
+      `Código: ${codigo}\n` +
+      `Finalizada: ${fecha}`;
+
+    const abrir = document.createElement("a");
+    abrir.href =
+      `revision.html?guia=${encodeURIComponent(guia.id)}`;
+    abrir.target = "_blank";
+    abrir.rel = "noopener noreferrer";
+    abrir.textContent =
+      "Abrir guía antigua para descargarla en Word";
+    abrir.style.cssText =
+      "display:block;margin:18px 0;color:#006b54;" +
+      "text-decoration:underline;font-weight:bold;";
+
+    const etiqueta = document.createElement("label");
+    etiqueta.style.cssText =
+      "display:flex;gap:10px;align-items:flex-start;" +
+      "margin:16px 0;";
+
+    const casilla = document.createElement("input");
+    casilla.type = "checkbox";
+
+    const texto = document.createElement("span");
+    texto.textContent =
+      "Confirmo que he descargado la guía o acepto " +
+      "expresamente eliminarla sin copia.";
+
+    etiqueta.append(casilla, texto);
+
+    const acciones = document.createElement("div");
+    acciones.style.cssText =
+      "display:flex;gap:10px;flex-wrap:wrap;";
+
+    const cancelar = document.createElement("button");
+    cancelar.type = "button";
+    cancelar.textContent = "Cancelar y conservar guía";
+    cancelar.style.background = "#64748b";
+
+    const eliminar = document.createElement("button");
+    eliminar.type = "button";
+    eliminar.textContent = "Autorizar eliminación";
+    eliminar.style.background = "#a11b1b";
+    eliminar.disabled = true;
+    eliminar.style.opacity = ".5";
+
+    casilla.addEventListener("change", () => {
+      eliminar.disabled = !casilla.checked;
+      eliminar.style.opacity = casilla.checked ? "1" : ".5";
+    });
+
+    const terminar = autorizado => {
+      fondo.remove();
+      resolve(autorizado);
+    };
+
+    cancelar.addEventListener(
+      "click",
+      () => terminar(false)
+    );
+
+    eliminar.addEventListener(
+      "click",
+      () => terminar(true)
+    );
+
+    acciones.append(cancelar, eliminar);
+    panel.append(
+      titulo,
+      aviso,
+      info,
+      abrir,
+      etiqueta,
+      acciones
+    );
+    fondo.append(panel);
+    document.body.append(fondo);
+  });
+}
+
+
+// Versión 2: leer y comprobar las versiones en la misma transacción que escribe.
+// El historial, el respaldo y cualquier retiro autorizado se confirman juntos.
+let baseV2, originalV2, ocupadoV2 = false;
+const activaV2 = 'respaldoGuiaDocente';
+const recV2 = 'recuperacionSincronizacionEvaluativa';
+const borradorV2 = 'borradorPruebaObjetivaGuiaDocente';
+const mismoV2 = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const edicionV2 = () => respaldoGuia?.origen === 'edicionGuiaFinalizada';
+const avisoV2 = document.getElementById('avisoV2');
+
+async function iniciarV2(){
+  try {
+    if (!window.GuiaStorage || !window.GuiaDB || !window.GuiaMigracion || !window.CatalogoAcademico)
+      throw new Error('Compruebe los cuatro módulos JavaScript de la V2.');
+    await GuiaDB.abrir();
+    if (!new URLSearchParams(location.search).has('guia') && !await GuiaStorage.obtenerActivo())
+      await GuiaMigracion.migrar();
+    await cargarDatosRevision();
+    if (datosGuia) {
+      const ficha = CatalogoAcademico.clasificarGuia(datosGuia);
+      avisoV2.textContent = 'V2 · ' + ficha.unidad + (ficha.programa ? ' · ' + ficha.programa : '');
+    }
+  } catch(e) { mostrarErrorRevision(e.message); }
+}
+function bloquearV2(valor){
+  ocupadoV2 = valor;
+  document.querySelector('main').inert = valor;
+}
+window.addEventListener('beforeunload', e => {
+  if (ocupadoV2) { e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('pageshow', e => { if(e.persisted) location.reload(); });
+
+async function confirmarV2(nueva, trabajo, retiros = []) {
+  let causa;
+  const limpiar = !nueva;
+  const tablas = ['guiasFinalizadas','guiasEnProceso','respaldos','instrumentos','configuracion'];
+  try {
+    await GuiaDB.transaccion(tablas, 'readwrite', tx => {
+      const historial = tx.objectStore('guiasFinalizadas');
+      const activos = tx.objectStore('guiasEnProceso');
+      const actual = activos.get(activaV2);
+      const anterior = nueva && edicionV2() ? historial.get(nueva.id) : null;
+      const candidatas = retiros.map(g => historial.get(g.id));
+      const pendiente = tx.objectStore('respaldos').get(recV2);
+      pendiente.onsuccess = () => {
+        try {
+          if (pendiente.result) throw new Error('Hay una sincronización pendiente en Evaluación.');
+          if (!actual.result || !mismoV2(actual.result,baseV2))
+            throw new Error('El respaldo cambió en otra pestaña. Recargue la revisión.');
+          if (anterior && (!anterior.result || !mismoV2(anterior.result,originalV2)))
+            throw new Error('La guía original cambió o ya no está en Mis guías. Vuelva a abrirla.');
+          if (limpiar) {
+            activos.delete(activaV2);
+            tx.objectStore('instrumentos').delete(borradorV2);
+            tx.objectStore('configuracion').delete('volverCronogramaCompleto');
+            return;
+          }
+          retiros.forEach((guia,i) => {
+            if (nueva.id === guia.id || !mismoV2(candidatas[i].result,guia))
+              throw new Error('Una guía seleccionada para retirar cambió. Revise el historial.');
+            historial.delete(guia.id);
+          });
+          if (anterior) historial.put(nueva);
+          else historial.add(nueva);
+          activos.put(trabajo);
+        } catch(e) { causa=e; tx.abort(); }
+      };
+    });
+  } catch(e) { throw causa || e; }
+}
+
+async function finalizarGuiaDocente(){
+  if (ocupadoV2 || !baseV2 || !datosGuia || respaldoGuia.origen === 'guiasFinalizadas') return;
+  const editar = edicionV2();
+  if (datosGuia.estadoGuia === 'finalizada' && !editar) return;
+  if ([validarCronogramaRevision, validarREARevision, validarSistemaEvaluacionRevision,
+       validarInstrumentosRevision, validarCoherenciaTransversalRevision].some(fn => fn().estado === 'error')) {
+    mostrarResumenRevision();
+    return;
+  }
+  if (!confirm(editar ? '¿Guardar las modificaciones en la guía original sin duplicarla?' :
+    '¿Finalizar esta guía docente y guardarla en Mis guías?')) return;
+  bloquearV2(true);
+  try {
+    const fecha = new Date().toISOString();
+    const fechaFinalizacion = originalV2?.fechaFinalizacion || originalV2?.datosGuia?.fechaFinalizacion || fecha;
+    const id = editar ? originalV2.id : 'guia-' + crypto.randomUUID();
+    const normaBibliografica = document.getElementById('normaBibliografica').value === 'VANCOUVER' ? 'VANCOUVER' : 'APA7';
+    const datos = {...structuredClone(datosGuia), estadoGuia:'finalizada',fechaFinalizacion,normaBibliografica};
+    const registro = GuiaDB.prepararGuia({...originalV2,id,datosGuia:datos,
+      fechaCreacion:originalV2?.fechaCreacion || fechaFinalizacion,
+      fechaFinalizacion,fechaActualizacion:fecha,estado:'finalizada',
+      ...(editar ? {fechaUltimaModificacion:fecha} : {})});
+    const trabajo = GuiaStorage.registroActivo({...respaldoGuia,datosGuia:datos,
+      estadoGuia:'finalizada',origen:'finalizacionV2',idGuiaFinalizada:id,
+      fechaFinalizacion,fechaUltimaModificacion:fecha});
+    delete trabajo.revisionHistorica;
+    const retiros = [];
+    while (true) {
+      try { await confirmarV2(registro,trabajo,retiros); break; }
+      catch(e) {
+        if (e.name !== 'QuotaExceededError') throw e;
+        const antiguas = (await GuiaStorage.listarFinalizadas()).reverse();
+        const candidata = antiguas.find(g => g.id !== id && !retiros.some(r=>r.id===g.id));
+        if (!candidata) throw new Error('Espacio insuficiente. Se conserva la guía de trabajo y el historial.');
+        if (!await solicitarAutorizacionEliminarGuia(candidata)) {
+          alert('Operación cancelada. No se eliminó ninguna guía.'); return;
+        }
+        retiros.push(candidata);
+      }
+    }
+    baseV2 = structuredClone(trabajo);
+    respaldoGuia = trabajo;
+    datosGuia = datos;
+    document.getElementById('revisionGuia').style.display = 'none';
+    document.getElementById('guiaFinalizada').style.display = 'block';
+    alert((editar ? 'Se actualizó la guía original.' : 'Guía finalizada y guardada en Mis guías.') +
+      (retiros.length ? ' Guías retiradas con autorización: ' + retiros.length : ''));
+  } catch(e) { alert('No se pudo guardar la guía. ' + e.message); }
+  finally { bloquearV2(false); }
+}
+
+function construirDatosGeneralesWordMaestro(){
+
+  const {
+    Table, TableRow, TableCell,
+    Paragraph, TextRun, WidthType,
+    AlignmentType, VerticalAlign,
+    BorderStyle, TableLayoutType
+  } = docx;
+
+  const bordes = {
+    top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+    bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+    left: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
+    right: { style: BorderStyle.SINGLE, size: 6, color: "000000" }
+  };
+
+  const anchos = [2400, 2200, 200, 2000, 2700, 500];
+
+  function celda(texto = "", opciones = {}) {
+
+    return new TableCell({
+      columnSpan: opciones.columnSpan || 1,
+      borders: bordes,
+
+      shading: opciones.encabezado
+        ? { fill: "70AD47" }
+        : undefined,
+
+      verticalAlign: VerticalAlign.CENTER,
+
+      margins: {
+        top: 35,
+        bottom: 35,
+        left: 90,
+        right: 60
+      },
+
+      children: [
+        new Paragraph({
+          spacing: {
+            before: 0,
+            after: 0
+          },
+
+          alignment: opciones.centrar
+            ? AlignmentType.CENTER
+            : AlignmentType.LEFT,
+
+          children: [
+            new TextRun({
+              text: texto,
+              font: "Book Antiqua",
+              size: 20,
+              bold: !!opciones.encabezado,
+              color: "000000"
+            })
+          ]
+        })
+      ]
+    });
+  }
+
+  function fila(...celdas) {
+    return new TableRow({
+      children: celdas
+    });
+  }
+
+  const tabla = new Table({
+
+    width: {
+      size: 100,
+      type: WidthType.PERCENTAGE
+    },
+
+    layout: TableLayoutType.FIXED,
+
+    columnWidths: anchos,
+
+    rows: [
+
+      fila(
+        celda("IX.    Datos Generales", {
+          columnSpan: 6,
+          encabezado: true,
+          centrar: false
+        })
+      ),
+
+      fila(
+        celda("Nombre de Asignatura:"),
+        celda("", { columnSpan: 5 })
+      ),
+
+      fila(
+        celda("Código:"),
+        celda("", { columnSpan: 2 }),
+        celda("Módulo:"),
+        celda("", { columnSpan: 2 })
+      ),
+
+      fila(
+        celda("Período Académico:"),
+        celda("", { columnSpan: 2 }),
+        celda("Horario:"),
+        celda("", { columnSpan: 2 })
+      ),
+
+      fila(
+        celda("Recinto:"),
+        celda("", { columnSpan: 2 }),
+        celda("Aula:"),
+        celda("", { columnSpan: 2 })
+      ),
+
+      fila(
+        celda("Fecha de Inicio:"),
+        celda("", { columnSpan: 2 }),
+        celda("Fecha de Término:"),
+        celda("", { columnSpan: 2 })
+      ),
+
+     fila(
+  celda("Actividades de Investigación"),
+  celda("☐", {
+    columnSpan: 2,
+    centrar: true
+  }),
+  celda("Actividades de Vinculación"),
+  celda("☐", {
+    columnSpan: 2,
+    centrar: true
+  })
+),
+
+      fila(
+        celda("Nombre del docente:"),
+        celda("", { columnSpan: 5 })
+      ),
+
+      fila(
+        celda("Teléfono (opcional)"),
+        celda("", { columnSpan: 2 }),
+        celda("Correo Electrónico:"),
+        celda("", { columnSpan: 2 })
+      )
+
+    ]
+  });
+
+  return [tabla];
+}
+  
+function construirCronogramaWordMaestro(){
+
+  if(
+    typeof docx === "undefined" ||
+    !datosGuia
+  ){
+    return [];
+  }
+
+  const {
+    Paragraph,
+    TextRun,
+    Table,
+    TableRow,
+    TableCell,
+    WidthType,
+    AlignmentType,
+    VerticalAlign,
+    TableLayoutType
+  } = docx;
+
+
+  const cronograma =
+  datosGuia?.cronograma;
+
+
+  if(
+    !Array.isArray(cronograma) ||
+    cronograma.length === 0
+  ){
+    return [];
+  }
+
+
+  const semanasOrdenadas =
+    [...cronograma].sort(
+      (a, b) =>
+        Number(a.semana) -
+        Number(b.semana)
+    );
+
+
+  const filasCronograma = [];
+
+
+filasCronograma.push(
+  new TableRow({
+    children: [
+      new TableCell({
+        columnSpan: 4,
+        shading: {
+          fill: "70AD47"
+        },
+        children: [
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: "X. Cronograma",
+                bold: true,
+                color: "000000",
+                font: "Book Antiqua",
+                size: 20
+              })
+            ]
+          })
+        ]
+      })
+    ]
+  })
+);
+
+  /*
+    ENCABEZADOS
+  */
+
+  filasCronograma.push(
+
+    new TableRow({
+
+      children: [
+
+        {
+          texto: "Contenido",
+          ancho: 24
+        },
+
+        {
+          texto: "Metodologías de Enseñanza",
+          ancho: 27
+        },
+
+        {
+          texto: "Actividades Formativas y REA(s)",
+          ancho: 27
+        },
+
+        {
+          texto: "Recursos y Bibliografías",
+          ancho: 22
+        }
+
+      ].map(
+
+        columna =>
+
+          new TableCell({
+
+            width: {
+              size: columna.ancho,
+              type: WidthType.PERCENTAGE
+            },
+
+           shading: {
+               fill: "D9EAD3"
+            },
+
+            verticalAlign:
+              VerticalAlign.CENTER,
+
+            children: [
+
+              new Paragraph({
+
+                alignment:
+                  AlignmentType.CENTER,
+
+                children: [
+
+                  new TextRun({
+                    text: columna.texto,
+                    bold: true,
+                    color: "000000",
+                    font: "Book Antiqua",
+                    size: 20
+                  })
+
+                ]
+
+              })
+
+            ]
+
+          })
+
+      )
+
+    })
+
+  );
+
+
+  /*
+    SEMANAS Y CLASES
+  */
+
+  semanasOrdenadas.forEach(
+    datosSemana => {
+
+
+      filasCronograma.push(
+
+        new TableRow({
+
+          children: [
+
+            new TableCell({
+
+              columnSpan: 4,
+
+              shading: {
+                fill: "D9EAD3"
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        "Semana " +
+                        datosSemana.semana,
+                      bold: true,
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      );
+
+      const propuesta =
+        datosSemana.propuesta;
+
+      if(
+        !propuesta ||
+        !Array.isArray(propuesta.clases)
+      ){
+        return;
+      }
+
+
+      propuesta.clases.forEach(
+        clase => {
+
+
+          /*
+            CONTENIDO
+          */
+
+          const celdaContenido =
+            new TableCell({
+
+              width: {
+                size: 24,
+                type: WidthType.PERCENTAGE
+              },
+
+              children: [
+
+                new Paragraph({
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        "Clase " +
+                        clase.clase,
+                      bold: true,
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                }),
+
+                new Paragraph({
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        clase.contenido || "",
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            });
+
+
+          /*
+            METODOLOGÍAS
+          */
+
+          const parrafosMetodologias = [];
+
+          if (clase.evaluacionDiagnostica) {
+
+  const diagnostico =
+    clase.evaluacionDiagnostica;
+
+  parrafosMetodologias.push(
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text: "Prueba Diagnóstica:",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    }),
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text:
+            diagnostico.metodologia || "",
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    }),
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text: "Mediación docente:",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    }),
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text:
+            diagnostico.mediacionDocente || "",
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    })
+
+  );
+
+}
+
+
+          if(
+            Array.isArray(
+              clase.metodologiasActividades
+            )
+          ){
+
+            clase
+              .metodologiasActividades
+              .forEach(
+                (item, index) => {
+
+
+                  parrafosMetodologias.push(
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            "Metodología " +
+                            (index + 1) +
+                            ":",
+                          bold: true,
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    }),
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            item.metodologia ||
+                            "",
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    }),
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            "Mediación docente:",
+                          bold: true,
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    }),
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            item
+                              .explicacionMetodologia ||
+                            "",
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    })
+
+                  );
+
+                }
+
+              );
+
+          }
+
+ /* METODOLOGÍAS DE ACTIVIDADES FORMATIVAS ADICIONALES */
+
+if (Array.isArray(clase.actividadesAdicionales)) {
+
+  clase.actividadesAdicionales.forEach(
+    (actividad, index) => {
+
+      parrafosMetodologias.push(
+
+        new Paragraph({
+          children: [
+            new TextRun({
+              text:
+                "Metodología adicional " +
+                (index + 1) +
+                ":",
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            })
+          ]
+        }),
+
+        new Paragraph({
+          children: [
+            new TextRun({
+              text:
+                actividad.metodologiaVinculada ||
+                "",
+              font: "Book Antiqua",
+              size: 20
+            })
+          ]
+        }),
+
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: "Mediación docente:",
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            })
+          ]
+        }),
+
+        new Paragraph({
+          children: [
+            new TextRun({
+              text:
+                actividad.explicacionVinculacion ||
+                "",
+              font: "Book Antiqua",
+              size: 20
+            })
+          ]
+        })
+
+      );
+
+    }
+  );
+
+}
+
+          const celdaMetodologias =
+            new TableCell({
+
+              width: {
+                size: 27,
+                type: WidthType.PERCENTAGE
+              },
+
+              children:
+                parrafosMetodologias
+
+            });
+
+
+          /*
+            ACTIVIDADES FORMATIVAS
+          */
+
+          const parrafosActividades = [];
+
+          if (clase.evaluacionDiagnostica) {
+
+  const diagnostico =
+    clase.evaluacionDiagnostica;
+
+  parrafosActividades.push(
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text:
+            "Prueba Diagnóstica · D · Valor 0 · Prueba objetiva:",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    }),
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text:
+            diagnostico.actividadDiagnostica || "",
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    })
+
+  );
+
+}
+
+
+          if(
+            Array.isArray(
+              clase.metodologiasActividades
+            )
+          ){
+
+            clase
+              .metodologiasActividades
+              .forEach(
+                (item, index) => {
+
+                  const codigosREA =
+  Array.isArray(item.codigosREA)
+    ? item.codigosREA.join(", ")
+    : "";
+
+const actividadBase =
+  String(item.actividadFormativa || "")
+    .replace(/\s*\(REA[^)]*\)\s*$/i, "")
+    .trim();
+
+const actividadConREA =
+  codigosREA
+    ? `${actividadBase} (${codigosREA})`
+    : actividadBase;
+
+                  parrafosActividades.push(
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            "Actividad formativa " +
+                            (index + 1) +
+                            ":",
+                          bold: true,
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    }),
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            actividadConREA,
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    })
+
+                  );
+
+                  // ACTIVIDADES ADICIONALES VINCULADAS A ESTA METODOLOGÍA
+
+const actividadesDeMetodologia =
+  Array.isArray(item.actividadesAdicionales)
+    ? item.actividadesAdicionales
+    : [];
+
+actividadesDeMetodologia.forEach((actividad, indice) => {
+
+  const codigosREAAdicionales =
+    Array.isArray(actividad.codigosREA)
+      ? [...new Set(
+          actividad.codigosREA
+            .map(codigo => String(codigo).trim())
+            .filter(Boolean)
+        )].join(", ")
+      : "";
+
+  const textoLimpio =
+    String(actividad.actividadFormativa || "")
+      .replace(/\s*\(REA[^)]*\)\s*$/i, "")
+      .trim();
+
+  const textoConREA =
+    codigosREAAdicionales
+      ? `${textoLimpio} (${codigosREAAdicionales})`
+      : textoLimpio;
+
+  parrafosActividades.push(
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text:
+            "Actividad formativa adicional " +
+            (indice + 1) +
+            " de la metodología " +
+            (index + 1) +
+            ":",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    }),
+
+    new Paragraph({
+      children: [
+        new TextRun({
+          text: textoConREA,
+          font: "Book Antiqua",
+          size: 20
+        })
+      ]
+    })
+
+  );
+
+});
+
+                }
+
+              );
+
+          }
+
+         
+
+          /* ACTIVIDADES FORMATIVAS ADICIONALES */
+
+if (Array.isArray(clase.actividadesAdicionales)) {
+
+  clase.actividadesAdicionales.forEach(
+    (actividad, index) => {
+
+      const codigosREA =
+        Array.isArray(actividad.codigosREA)
+          ? actividad.codigosREA.join(", ")
+          : "";
+
+      const actividadLimpia =
+        (actividad.actividadFormativa || "")
+          .replace(
+            /\s*\(REA\s*\d+(?:\s*,\s*REA\s*\d+)*\)\s*$/i,
+            ""
+          )
+          .replace(
+            /\s*\(REA\d+(?:\s*,\s*REA\d+)*\)\s*$/i,
+            ""
+          )
+          .trim();
+
+      const textoActividad =
+        actividadLimpia +
+        (
+          codigosREA
+            ? ` (${codigosREA})`
+            : ""
+        );
+
+      parrafosActividades.push(
+
+        new Paragraph({
+          children: [
+            new TextRun({
+              text:
+                "Actividad formativa adicional " +
+                (index + 1) +
+                ":",
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            })
+          ]
+        }),
+
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: textoActividad,
+              font: "Book Antiqua",
+              size: 20
+            })
+          ]
+        })
+
+      );
+
+    }
+  );
+
+}
+
+          const celdaActividades =
+            new TableCell({
+
+              width: {
+                size: 27,
+                type: WidthType.PERCENTAGE
+              },
+
+              children:
+                parrafosActividades
+
+            });
+
+
+          /*
+            RECURSOS Y BIBLIOGRAFÍA
+          */
+
+          const parrafosRecursos = [];
+
+
+          parrafosRecursos.push(
+
+            new Paragraph({
+
+              children: [
+
+                new TextRun({
+                  text:
+                    "Recursos materiales:",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          );
+
+
+          if(
+            Array.isArray(
+              clase.recursosMateriales
+            )
+          ){
+
+            clase.recursosMateriales
+              .forEach(
+                recurso => {
+
+                  parrafosRecursos.push(
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text: recurso || "",
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    })
+
+                  );
+
+                }
+
+              );
+
+          }
+
+
+          parrafosRecursos.push(
+
+            new Paragraph({
+
+              children: [
+
+                new TextRun({
+                  text:
+                    "Recursos virtuales:",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          );
+
+
+          if(
+            Array.isArray(
+              clase.recursosVirtuales
+            )
+          ){
+
+            clase.recursosVirtuales
+              .forEach(
+                recurso => {
+
+                  parrafosRecursos.push(
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text: recurso || "",
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    })
+
+                  );
+
+                }
+
+              );
+
+          }
+
+
+          parrafosRecursos.push(
+
+            new Paragraph({
+
+              children: [
+
+                new TextRun({
+                  text: "Bibliografía:",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          );
+
+
+          if(
+            Array.isArray(
+              clase.bibliografia
+            )
+          ){
+
+            clase.bibliografia
+              .forEach(
+                referencia => {
+
+                  parrafosRecursos.push(
+
+                    new Paragraph({
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            referencia || "",
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    })
+
+                  );
+
+                }
+
+              );
+
+          }
+
+
+          const celdaRecursos =
+            new TableCell({
+
+              width: {
+                size: 22,
+                type: WidthType.PERCENTAGE
+              },
+
+              children:
+                parrafosRecursos
+
+            });
+
+
+          filasCronograma.push(
+
+            new TableRow({
+
+              children: [
+                celdaContenido,
+                celdaMetodologias,
+                celdaActividades,
+                celdaRecursos
+              ]
+
+            })
+
+          );
+
+
+        }
+
+      );
+
+    }
+
+  );
+
+
+  const tablaWord =
+    new Table({
+
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE
+      },
+
+      layout:
+        TableLayoutType.FIXED,
+
+      margins: {
+        top: 80,
+        bottom: 80,
+        left: 100,
+        right: 100
+      },
+
+      rows:
+        filasCronograma
+
+    });
+
+
+  return [
+    tablaWord
+  ];
+
+ 
+}
+
+  function construirSistemaEvaluacionWordMaestro(){
+
+  if(
+    typeof docx === "undefined" ||
+    !datosGuia
+  ){
+    return [];
+  }
+
+  const {
+    Paragraph,
+    TextRun,
+    Table,
+    TableRow,
+    TableCell,
+    WidthType,
+    AlignmentType,
+    VerticalAlign,
+    TableLayoutType
+  } = docx;
+
+
+  const rubros =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente
+      ?.sistemaEvaluacion
+      ?.rubrosAceptados;
+
+  if(
+    !Array.isArray(rubros) ||
+    rubros.length === 0
+  ){
+    return [];
+  }
+
+
+  const filas = [];
+
+
+  /*
+    TÍTULO DEL SISTEMA DE EVALUACIÓN
+  */
+
+  filas.push(
+
+    new TableRow({
+
+      children: [
+
+        new TableCell({
+
+          columnSpan: 6,
+
+          shading: {
+            fill: "70AD47"
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              children: [
+
+                new TextRun({
+                  text:
+                    "XI. Sistema de Evaluación",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  /*
+    ENCABEZADOS
+  */
+
+  const encabezados = [
+
+    {
+      texto: "Semana",
+      ancho: 8
+    },
+
+    {
+      texto: "Técnica",
+      ancho: 31
+    },
+
+    {
+      texto: "REA(s)",
+      ancho: 14
+    },
+
+    {
+      texto: "Tipo (D, F, S)",
+      ancho: 17
+    },
+
+    {
+      texto: "Instrumento(s)",
+      ancho: 20
+    },
+
+    {
+      texto: "Valor",
+      ancho: 10
+    }
+
+  ];
+
+
+  filas.push(
+
+    new TableRow({
+
+      children:
+
+        encabezados.map(
+
+          columna =>
+
+            new TableCell({
+
+              width: {
+                size: columna.ancho,
+                type: WidthType.PERCENTAGE
+              },
+
+              shading: {
+                fill: "D9EAD3"
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text: columna.texto,
+                      bold: true,
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            })
+
+        )
+
+    })
+
+  );
+
+
+  let totalGeneral = 0;
+
+
+  /*
+    RUBROS Y ACTIVIDADES
+  */
+
+  rubros.forEach(
+    rubro => {
+
+
+      const actividades =
+        Array.isArray(rubro?.actividades)
+          ? rubro.actividades
+          : [];
+
+
+      actividades.forEach(
+        actividad => {
+
+
+          const rea =
+            Array.isArray(
+              actividad?.codigosREA
+            )
+              ? actividad.codigosREA.join(", ")
+              : "";
+
+
+          const instrumentos =
+            Array.isArray(
+              actividad?.instrumentos
+            )
+              ? actividad.instrumentos.join(", ")
+              : "";
+
+
+          const crearCelda =
+            (
+              texto,
+              ancho,
+              centrado = false
+            ) =>
+
+              new TableCell({
+
+                width: {
+                  size: ancho,
+                  type: WidthType.PERCENTAGE
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    alignment:
+                      centrado
+                        ? AlignmentType.CENTER
+                        : AlignmentType.LEFT,
+
+                    children: [
+
+                      new TextRun({
+                        text:
+                          String(
+                            texto ?? ""
+                          ),
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              });
+
+
+          filas.push(
+
+            new TableRow({
+
+              children: [
+
+                crearCelda(
+                  actividad?.semana,
+                  8,
+                  true
+                ),
+
+                crearCelda(
+                  actividad?.tecnica || "",
+                  31
+                ),
+
+                crearCelda(
+                  rea,
+                  14,
+                  true
+                ),
+
+                crearCelda(
+                  actividad?.tipo || "",
+                  17,
+                  true
+                ),
+
+                crearCelda(
+                  instrumentos,
+                  20
+                ),
+
+                crearCelda(
+                  Number(
+                    actividad?.valor || 0
+                  ),
+                  10,
+                  true
+                )
+
+              ]
+
+            })
+
+          );
+
+
+        }
+
+      );
+
+
+      const pesoRubro =
+        Number(
+          rubro?.pesoTotal || 0
+        );
+
+
+      totalGeneral +=
+        pesoRubro;
+
+
+      const esRubroUnico =
+        rubros.length === 1 &&
+        String(rubro?.rubro || "")
+          .trim()
+          .toLowerCase() ===
+            "rubro único";
+
+
+      if(!esRubroUnico){
+
+        filas.push(
+
+          new TableRow({
+
+            children: [
+
+              new TableCell({
+
+                columnSpan: 5,
+
+                shading: {
+                  fill: "E2EFDA"
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    children: [
+
+                      new TextRun({
+                        text:
+                          rubro?.rubro || "",
+                        bold: true,
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              }),
+
+              new TableCell({
+
+                width: {
+                  size: 10,
+                  type:
+                    WidthType.PERCENTAGE
+                },
+
+                shading: {
+                  fill: "E2EFDA"
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    alignment:
+                      AlignmentType.CENTER,
+
+                    children: [
+
+                      new TextRun({
+                        text:
+                          String(pesoRubro),
+                        bold: true,
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              })
+
+            ]
+
+          })
+
+        );
+
+      }
+
+
+    }
+
+  );
+
+
+  /*
+    TOTAL GENERAL
+  */
+
+  filas.push(
+
+    new TableRow({
+
+      children: [
+
+        new TableCell({
+
+          columnSpan: 5,
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.RIGHT,
+
+              children: [
+
+                new TextRun({
+                  text: "Total:",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        }),
+
+        new TableCell({
+
+          width: {
+            size: 10,
+            type:
+              WidthType.PERCENTAGE
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    String(totalGeneral),
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  const tabla =
+    new Table({
+
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE
+      },
+
+      layout:
+        TableLayoutType.FIXED,
+
+      rows: filas
+
+    });
+
+
+  return [
+    tabla
+  ];
+
+}
+
+ function construirBibliografiaWordMaestro(){
+
+  if(typeof docx === "undefined" || !datosGuia){
+    return [];
+  }
+
+  const { Paragraph, TextRun, AlignmentType } = docx;
+
+   /*
+  IDENTIFICAR LA NORMA BIBLIOGRÁFICA
+  SELECCIONADA AL FINALIZAR LA GUÍA
+*/
+
+const normaBibliografica =
+  datosGuia.normaBibliografica === "VANCOUVER"
+    ? "VANCOUVER"
+    : "APA7";
+
+const esAPA7 =
+  normaBibliografica === "APA7";
+
+
+/*
+  IDENTIFICAR TÍTULOS DE OBRAS INDEPENDIENTES
+  EN REFERENCIAS APA 7
+*/
+
+function crearTextoReferenciaAPA(referencia){
+
+  const texto = String(referencia || "");
+
+  const crearRun = (contenido, cursiva = false) =>
+    new TextRun({
+      text: contenido,
+      italics: cursiva,
+      font: "Book Antiqua",
+      size: 20,
+      color: "000000"
+    });
+
+  /*
+    Reconocer:
+    Autor. (Año). Título. Editorial o URL
+  */
+
+  const coincidencia = texto.match(
+    /^([\s\S]*?\(\d{4}[a-z]?\)\.?\s+)([^.!?]+)(\.)([\s\S]*)$/i
+  );
+
+  if(!coincidencia){
+    return [crearRun(texto)];
+  }
+
+  const [
+    ,
+    encabezado,
+    titulo,
+    punto,
+    resto
+  ] = coincidencia;
+
+  /*
+    Evitar cursivas automáticas cuando
+    el resto parece identificar una revista.
+    Esas referencias necesitan otro tratamiento.
+  */
+
+  const posibleRevista =
+    /^\s*[^.]+,\s*\d+(?:\s*\(|,)/.test(resto);
+
+  if(posibleRevista){
+    return [crearRun(texto)];
+  }
+
+  return [
+    crearRun(encabezado),
+    crearRun(titulo.trim(), true),
+    crearRun(punto + resto)
+  ];
+
+}
+
+   
+  const cronograma =
+    datosGuia?.instrumentosEvaluacion?.fuente?.cronograma;
+
+  const referencias = [];
+  const referenciasRegistradas = new Set();
+
+  if(Array.isArray(cronograma)){
+
+    const semanasOrdenadas = [...cronograma].sort(
+      (a, b) => Number(a?.semana || 0) - Number(b?.semana || 0)
+    );
+
+    semanasOrdenadas.forEach(semana => {
+
+      const clases = semana?.propuesta?.clases;
+
+      if(!Array.isArray(clases)){
+        return;
+      }
+
+      clases.forEach(clase => {
+
+        const bibliografia = Array.isArray(clase?.bibliografia)
+          ? clase.bibliografia
+          : [];
+
+        bibliografia.forEach(referencia => {
+
+          const texto = typeof referencia === "string"
+            ? referencia.trim()
+            : "";
+
+          if(!texto){
+            return;
+          }
+
+          
+const clave = texto
+  .normalize("NFKC")
+  .replace(/\s+/g, " ")
+  .trim()
+  .replace(/[.!?;,:\s]+$/g, "")
+  .toLocaleLowerCase("es");
+
+
+          if(!referenciasRegistradas.has(clave)){
+            referenciasRegistradas.add(clave);
+            referencias.push(texto);
+          }
+
+        });
+
+      });
+
+    });
+
+  }
+
+/*
+  APA 7: ORDEN ALFABÉTICO
+  VANCOUVER: ORDEN DE PRIMERA APARICIÓN
+*/
+
+if(esAPA7){
+
+  referencias.sort((a, b) =>
+    a.localeCompare(b, "es", {
+      sensitivity: "base",
+      ignorePunctuation: true
+    })
+  );
+
+}
+   
+  const contenido = [
+
+    new Paragraph({
+      spacing: {
+        before: 240,
+        after: 160
+      },
+      alignment: AlignmentType.LEFT,
+      children: [
+        new TextRun({
+          text: "XII. Recursos bibliográficos actualizados:",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20,
+          color: "000000"
+        })
+      ]
+    })
+
+  ];
+
+  if(referencias.length === 0){
+
+    contenido.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: "No se registraron referencias bibliográficas en el cronograma.",
+            font: "Book Antiqua",
+            size: 20
+          })
+        ]
+      })
+    );
+
+  } else {
+
+    
+referencias.forEach((referencia, indice) => {
+
+  const textoReferencia = esAPA7
+    ? referencia
+    : `${indice + 1}. ${referencia}`;
+
+  contenido.push(
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+
+      spacing: {
+        before: 0,
+        after: 0,
+        line: esAPA7 ? 480 : 240,
+        lineRule: docx.LineRuleType.AUTO
+      },
+
+      indent: esAPA7
+        ? {
+            left: 720,
+            hanging: 720
+          }
+        : {
+            left: 0,
+            hanging: 0
+          },
+
+      children: esAPA7
+        ? crearTextoReferenciaAPA(referencia)
+         : [
+             new TextRun({
+               text: textoReferencia,
+               font: "Book Antiqua",
+                size: 20,
+                 color: "000000"
+              })
+           ]
+
+    })
+  );
+
+});
+
+  }
+
+  return contenido;
+
+}
+ 
+
+function construirEscalaEstimacionWordMaestro(
+  instrumento
+){
+
+  if(
+    typeof docx === "undefined" ||
+    !instrumento
+  ){
+    return [];
+  }
+
+
+  const {
+    Paragraph,
+    TextRun,
+    Table,
+    TableRow,
+    TableCell,
+    WidthType,
+    AlignmentType,
+    VerticalAlign,
+    TableLayoutType
+  } = docx;
+
+
+  const contenido =
+    instrumento.contenido || {};
+
+
+  const indicadores =
+    Array.isArray(contenido.indicadores)
+      ? contenido.indicadores
+      : [];
+
+
+  if(indicadores.length === 0){
+    return [];
+  }
+
+
+  /*
+    NIVELES DE LA ESCALA
+
+    Los nombres se recuperan del primer
+    indicador porque fueron guardados
+    dentro de cada indicador aceptado.
+  */
+
+  const niveles =
+    Array.isArray(
+      indicadores[0]?.niveles
+    )
+      ? indicadores[0].niveles
+      : [];
+
+
+  const filas = [];
+
+
+  /*
+    ENCABEZADO DE LA TABLA
+  */
+
+  const celdasEncabezado = [
+
+    new TableCell({
+
+      width: {
+        size: 5,
+        type: WidthType.PERCENTAGE
+      },
+
+      verticalAlign:
+        VerticalAlign.CENTER,
+
+      children: [
+
+        new Paragraph({
+
+          alignment:
+            AlignmentType.CENTER,
+
+          children: [
+
+            new TextRun({
+              text: "N.º",
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            })
+
+          ]
+
+        })
+
+      ]
+
+    }),
+
+
+    new TableCell({
+
+      width: {
+        size: 30,
+        type: WidthType.PERCENTAGE
+      },
+
+      verticalAlign:
+        VerticalAlign.CENTER,
+
+      children: [
+
+        new Paragraph({
+
+          alignment:
+            AlignmentType.CENTER,
+
+          children: [
+
+            new TextRun({
+              text: "Indicador",
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  ];
+
+
+  niveles.forEach(
+    nivel => {
+
+      celdasEncabezado.push(
+
+        new TableCell({
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    nivel?.nivel || "",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      );
+
+    }
+  );
+
+
+  celdasEncabezado.push(
+
+    new TableCell({
+
+      width: {
+        size: 10,
+        type: WidthType.PERCENTAGE
+      },
+
+      verticalAlign:
+        VerticalAlign.CENTER,
+
+      children: [
+
+        new Paragraph({
+
+          alignment:
+            AlignmentType.CENTER,
+
+          children: [
+
+            new TextRun({
+              text: "Valor máximo",
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  filas.push(
+
+    new TableRow({
+      children:
+        celdasEncabezado
+    })
+
+  );
+
+
+  /*
+    INDICADORES
+  */
+
+  let total = 0;
+
+
+  indicadores.forEach(
+    (item, indice) => {
+
+
+      const celdas = [
+
+        new TableCell({
+
+          width: {
+            size: 5,
+            type: WidthType.PERCENTAGE
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    String(indice + 1),
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        }),
+
+
+        new TableCell({
+
+          width: {
+            size: 30,
+            type: WidthType.PERCENTAGE
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              children: [
+
+                new TextRun({
+                  text:
+                    item?.indicador || "",
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      ];
+
+
+      const nivelesIndicador =
+        Array.isArray(item?.niveles)
+          ? item.niveles
+          : [];
+
+
+      nivelesIndicador.forEach(
+        nivel => {
+
+          celdas.push(
+
+            new TableCell({
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        Number(
+                          nivel?.valor || 0
+                        ).toFixed(2),
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            })
+
+          );
+
+        }
+      );
+
+
+      const valorMaximo =
+        Number(
+          item?.valorMaximo || 0
+        );
+
+
+      total += valorMaximo;
+
+
+      celdas.push(
+
+        new TableCell({
+
+          width: {
+            size: 10,
+            type: WidthType.PERCENTAGE
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    valorMaximo.toFixed(2),
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      );
+
+
+      filas.push(
+
+        new TableRow({
+          children: celdas
+        })
+
+      );
+
+
+    }
+  );
+
+
+  /*
+    FILA TOTAL
+  */
+
+  filas.push(
+
+    new TableRow({
+
+      children: [
+
+        new TableCell({
+
+          columnSpan:
+            niveles.length + 2,
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.RIGHT,
+
+              children: [
+
+                new TextRun({
+                  text: "Total",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        }),
+
+
+        new TableCell({
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    total.toFixed(2),
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  const tabla =
+    new Table({
+
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE
+      },
+
+      layout:
+        TableLayoutType.FIXED,
+
+      rows: filas
+
+    });
+
+
+  /*
+    DATOS DEL INSTRUMENTO
+  */
+
+  const crearDato =
+    (etiqueta, valor) =>
+
+      new Paragraph({
+
+        children: [
+
+          new TextRun({
+            text:
+              etiqueta + ": ",
+            bold: true,
+            font: "Book Antiqua",
+            size: 20
+          }),
+
+          new TextRun({
+            text:
+              String(valor ?? ""),
+            font: "Book Antiqua",
+            size: 20
+          })
+
+        ]
+
+      });
+
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const asignatura =
+    fuente?.asignatura || {};
+
+
+  return [
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      children: [
+
+        new TextRun({
+          text:
+            "Escala de estimación",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    }),
+
+
+    crearDato(
+      "Asignatura",
+      asignatura.nombre || ""
+    ),
+
+    crearDato(
+      "Código",
+      asignatura.codigo || ""
+    ),
+
+    crearDato(
+      "Semana",
+      instrumento.semana || ""
+    ),
+
+    crearDato(
+      "Técnica / evidencia",
+      instrumento.tecnica || ""
+    ),
+
+    crearDato(
+      "REA(s)",
+      Array.isArray(
+        instrumento.codigosREA
+      )
+        ? instrumento.codigosREA.join(", ")
+        : ""
+    ),
+
+    crearDato(
+      "Tipo",
+      instrumento.tipo || ""
+    ),
+
+    crearDato(
+      "Modalidad",
+      contenido.modalidadEscala || ""
+    ),
+
+    crearDato(
+      "Valor",
+      Number(
+        instrumento.valor || 0
+      ).toFixed(2) +
+      " punto(s)"
+    ),
+
+
+    new Paragraph({
+      text: ""
+    }),
+
+
+    tabla
+
+  ];
+
+}
+
+  function construirListaCotejoWordMaestro(
+  instrumento
+){
+
+  if(
+    typeof docx === "undefined" ||
+    !instrumento
+  ){
+    return [];
+  }
+
+
+  const {
+    Paragraph,
+    TextRun,
+    Table,
+    TableRow,
+    TableCell,
+    WidthType,
+    AlignmentType,
+    VerticalAlign,
+    TableLayoutType
+  } = docx;
+
+
+  const contenido =
+    instrumento.contenido || {};
+
+
+  const items =
+    Array.isArray(contenido.items)
+      ? contenido.items
+      : [];
+
+
+  if(items.length === 0){
+    return [];
+  }
+
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const asignatura =
+    fuente?.asignatura || {};
+
+
+  const crearDato =
+    (etiqueta, valor) =>
+
+      new Paragraph({
+
+        children: [
+
+          new TextRun({
+            text: etiqueta + ": ",
+            bold: true,
+            font: "Book Antiqua",
+            size: 20
+          }),
+
+          new TextRun({
+            text: String(valor ?? ""),
+            font: "Book Antiqua",
+            size: 20
+          })
+
+        ]
+
+      });
+
+
+  const filas = [];
+
+
+  /*
+    ENCABEZADOS
+  */
+
+  const encabezados = [
+
+    {
+      texto: "N.º",
+      ancho: 7
+    },
+
+    {
+      texto: "Indicador / descriptor",
+      ancho: 57
+    },
+
+    {
+      texto: "Sí",
+      ancho: 8
+    },
+
+    {
+      texto: "No",
+      ancho: 8
+    },
+
+    {
+      texto: "Valor",
+      ancho: 20
+    }
+
+  ];
+
+
+  filas.push(
+
+    new TableRow({
+
+      children:
+
+        encabezados.map(
+          columna =>
+
+            new TableCell({
+
+              width: {
+                size: columna.ancho,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text: columna.texto,
+                      bold: true,
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            })
+
+        )
+
+    })
+
+  );
+
+
+  /*
+    ÍTEMS
+  */
+
+  let total = 0;
+
+
+  items.forEach(
+    (item, indice) => {
+
+
+      const valor =
+        Number(
+          item?.valor || 0
+        );
+
+
+      total += valor;
+
+
+      filas.push(
+
+        new TableRow({
+
+          children: [
+
+            new TableCell({
+
+              width: {
+                size: 7,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        String(indice + 1),
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            }),
+
+
+            new TableCell({
+
+              width: {
+                size: 57,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        item?.indicador || "",
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            }),
+
+
+            new TableCell({
+
+              width: {
+                size: 8,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text: "☐",
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            }),
+
+
+            new TableCell({
+
+              width: {
+                size: 8,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text: "☐",
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            }),
+
+
+            new TableCell({
+
+              width: {
+                size: 20,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text:
+                        valor.toFixed(2),
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      );
+
+
+    }
+  );
+
+
+  /*
+    TOTAL
+  */
+
+  filas.push(
+
+    new TableRow({
+
+      children: [
+
+        new TableCell({
+
+          columnSpan: 4,
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.RIGHT,
+
+              children: [
+
+                new TextRun({
+                  text: "Total",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        }),
+
+
+        new TableCell({
+
+          width: {
+            size: 20,
+            type: WidthType.PERCENTAGE
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    total.toFixed(2),
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  const tabla =
+    new Table({
+
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE
+      },
+
+      layout:
+        TableLayoutType.FIXED,
+
+      rows: filas
+
+    });
+
+
+  return [
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      children: [
+
+        new TextRun({
+          text: "Lista de cotejo",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    }),
+
+
+    crearDato(
+      "Asignatura",
+      asignatura.nombre || ""
+    ),
+
+    crearDato(
+      "Código",
+      asignatura.codigo || ""
+    ),
+
+    crearDato(
+      "Semana",
+      instrumento.semana || ""
+    ),
+
+    crearDato(
+      "Técnica / evidencia",
+      instrumento.tecnica || ""
+    ),
+
+    crearDato(
+      "REA(s)",
+      Array.isArray(
+        instrumento.codigosREA
+      )
+        ? instrumento.codigosREA.join(", ")
+        : ""
+    ),
+
+    crearDato(
+      "Tipo",
+      instrumento.tipo || ""
+    ),
+
+    crearDato(
+      "Valor",
+      Number(
+        instrumento.valor || 0
+      ).toFixed(2) +
+      " punto(s)"
+    ),
+
+
+    new Paragraph({
+      text: ""
+    }),
+
+
+    tabla
+
+  ];
+
+}
+
+ function construirRubricaWordMaestro(
+  instrumento
+){
+
+  if(
+    typeof docx === "undefined" ||
+    !instrumento
+  ){
+    return [];
+  }
+
+
+  const {
+    Paragraph,
+    TextRun,
+    Table,
+    TableRow,
+    TableCell,
+    WidthType,
+    AlignmentType,
+    VerticalAlign,
+    TableLayoutType
+  } = docx;
+
+
+  const contenido =
+    instrumento.contenido || {};
+
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const asignatura =
+    fuente?.asignatura || {};
+
+
+  const crearDato =
+    (etiqueta, valor) =>
+
+      new Paragraph({
+
+        children: [
+
+          new TextRun({
+            text: etiqueta + ": ",
+            bold: true,
+            font: "Book Antiqua",
+            size: 20
+          }),
+
+          new TextRun({
+            text: String(valor ?? ""),
+            font: "Book Antiqua",
+            size: 20
+          })
+
+        ]
+
+      });
+
+
+  const datosInstrumento = [
+
+    crearDato(
+      "Asignatura",
+      asignatura.nombre || ""
+    ),
+
+    crearDato(
+      "Código",
+      asignatura.codigo || ""
+    ),
+
+    crearDato(
+      "Semana",
+      instrumento.semana || ""
+    ),
+
+    crearDato(
+      "Técnica / evidencia",
+      instrumento.tecnica || ""
+    ),
+
+    crearDato(
+      "REA(s)",
+      Array.isArray(
+        instrumento.codigosREA
+      )
+        ? instrumento.codigosREA.join(", ")
+        : ""
+    ),
+
+    crearDato(
+      "Tipo",
+      instrumento.tipo || ""
+    ),
+
+    crearDato(
+      contenido.tipoRubrica === "Holística"
+        ? "Valor máximo"
+        : "Valor",
+      Number(
+        instrumento.valor || 0
+      ).toFixed(2) +
+      " punto(s)"
+    ),
+
+    new Paragraph({
+      text: ""
+    })
+
+  ];
+
+
+  /*
+    RÚBRICA HOLÍSTICA
+  */
+
+  if(
+    contenido.tipoRubrica ===
+    "Holística"
+  ){
+
+    const niveles =
+      Array.isArray(
+        contenido.nivelesHolisticos
+      )
+        ? contenido.nivelesHolisticos
+        : [];
+
+
+    if(niveles.length === 0){
+      return [];
+    }
+
+
+    const filas = [];
+
+
+    const encabezados = [
+
+      {
+        texto: "Nivel de desempeño",
+        ancho: 18
+      },
+
+      {
+        texto: "Descripción del desempeño",
+        ancho: 67
+      },
+
+      {
+        texto: "Valor",
+        ancho: 15
+      }
+
+    ];
+
+
+    filas.push(
+
+      new TableRow({
+
+        children:
+
+          encabezados.map(
+            columna =>
+
+              new TableCell({
+
+                width: {
+                  size: columna.ancho,
+                  type: WidthType.PERCENTAGE
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    alignment:
+                      AlignmentType.CENTER,
+
+                    children: [
+
+                      new TextRun({
+                        text: columna.texto,
+                        bold: true,
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              })
+
+          )
+
+      })
+
+    );
+
+
+    niveles.forEach(
+      nivel => {
+
+        filas.push(
+
+          new TableRow({
+
+            children: [
+
+              new TableCell({
+
+                width: {
+                  size: 18,
+                  type:
+                    WidthType.PERCENTAGE
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    alignment:
+                      AlignmentType.CENTER,
+
+                    children: [
+
+                      new TextRun({
+                        text:
+                          nivel?.nivel || "",
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              }),
+
+
+              new TableCell({
+
+                width: {
+                  size: 67,
+                  type:
+                    WidthType.PERCENTAGE
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    children: [
+
+                      new TextRun({
+                        text:
+                          nivel?.descriptor || "",
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              }),
+
+
+              new TableCell({
+
+                width: {
+                  size: 15,
+                  type:
+                    WidthType.PERCENTAGE
+                },
+
+                verticalAlign:
+                  VerticalAlign.CENTER,
+
+                children: [
+
+                  new Paragraph({
+
+                    alignment:
+                      AlignmentType.CENTER,
+
+                    children: [
+
+                      new TextRun({
+                        text:
+                          Number(
+                            nivel?.valor || 0
+                          ).toFixed(2),
+                        font: "Book Antiqua",
+                        size: 20
+                      })
+
+                    ]
+
+                  })
+
+                ]
+
+              })
+
+            ]
+
+          })
+
+        );
+
+      }
+    );
+
+
+    const tabla =
+      new Table({
+
+        width: {
+          size: 100,
+          type: WidthType.PERCENTAGE
+        },
+
+        layout:
+          TableLayoutType.FIXED,
+
+        rows: filas
+
+      });
+
+
+    return [
+
+      new Paragraph({
+
+        alignment:
+          AlignmentType.CENTER,
+
+        children: [
+
+          new TextRun({
+            text: "Rúbrica Holística",
+            bold: true,
+            font: "Book Antiqua",
+            size: 20
+          })
+
+        ]
+
+      }),
+
+      ...datosInstrumento,
+
+      tabla
+
+    ];
+
+  }
+
+
+  /*
+    RÚBRICA ANALÍTICA
+  */
+
+  const criterios =
+    Array.isArray(
+      contenido.criterios
+    )
+      ? contenido.criterios
+      : [];
+
+
+  if(criterios.length === 0){
+    return [];
+  }
+
+
+  const filas = [];
+
+
+  const encabezados = [
+
+    {
+      texto: "N.º",
+      ancho: 4
+    },
+
+    {
+      texto: "Criterio",
+      ancho: 15
+    },
+
+    {
+      texto: "Destacado",
+      ancho: 14
+    },
+
+    {
+      texto: "Competente",
+      ancho: 14
+    },
+
+    {
+      texto: "Suficiente",
+      ancho: 14
+    },
+
+    {
+      texto: "En desarrollo",
+      ancho: 14
+    },
+
+    {
+      texto: "Insuficiente",
+      ancho: 14
+    },
+
+    {
+      texto: "Valor máximo",
+      ancho: 11
+    }
+
+  ];
+
+
+  filas.push(
+
+    new TableRow({
+
+      children:
+
+        encabezados.map(
+          columna =>
+
+            new TableCell({
+
+              width: {
+                size: columna.ancho,
+                type: WidthType.PERCENTAGE
+              },
+
+              verticalAlign:
+                VerticalAlign.CENTER,
+
+              children: [
+
+                new Paragraph({
+
+                  alignment:
+                    AlignmentType.CENTER,
+
+                  children: [
+
+                    new TextRun({
+                      text: columna.texto,
+                      bold: true,
+                      font: "Book Antiqua",
+                      size: 20
+                    })
+
+                  ]
+
+                })
+
+              ]
+
+            })
+
+        )
+
+    })
+
+  );
+
+
+  let total = 0;
+
+
+  criterios.forEach(
+    (criterio, indice) => {
+
+
+      const mapaNiveles = {};
+
+
+      if(
+        Array.isArray(
+          criterio?.niveles
+        )
+      ){
+
+        criterio.niveles.forEach(
+          nivel => {
+
+            mapaNiveles[
+              nivel?.nivel || ""
+            ] =
+              nivel?.descriptor || "";
+
+          }
+        );
+
+      }
+
+
+      const valorMaximo =
+        Number(
+          criterio?.valorMaximo || 0
+        );
+
+
+      total += valorMaximo;
+
+
+      const valoresFila = [
+
+        String(indice + 1),
+
+        criterio?.criterio || "",
+
+        mapaNiveles["Destacado"] || "",
+
+        mapaNiveles["Competente"] || "",
+
+        mapaNiveles["Suficiente"] || "",
+
+        mapaNiveles["En desarrollo"] || "",
+
+        mapaNiveles["Insuficiente"] || "",
+
+        valorMaximo.toFixed(2)
+
+      ];
+
+
+      filas.push(
+
+        new TableRow({
+
+          children:
+
+            valoresFila.map(
+              (valor, indiceColumna) =>
+
+                new TableCell({
+
+                  width: {
+                    size:
+                      encabezados[
+                        indiceColumna
+                      ].ancho,
+                    type:
+                      WidthType.PERCENTAGE
+                  },
+
+                  verticalAlign:
+                    VerticalAlign.CENTER,
+
+                  children: [
+
+                    new Paragraph({
+
+                      alignment:
+                        (
+                          indiceColumna === 0 ||
+                          indiceColumna === 7
+                        )
+                          ? AlignmentType.CENTER
+                          : AlignmentType.LEFT,
+
+                      children: [
+
+                        new TextRun({
+                          text:
+                            String(valor ?? ""),
+                          font: "Book Antiqua",
+                          size: 20
+                        })
+
+                      ]
+
+                    })
+
+                  ]
+
+                })
+
+            )
+
+        })
+
+      );
+
+
+    }
+  );
+
+
+  /*
+    TOTAL DE LA RÚBRICA ANALÍTICA
+  */
+
+  filas.push(
+
+    new TableRow({
+
+      children: [
+
+        new TableCell({
+
+          columnSpan: 7,
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.RIGHT,
+
+              children: [
+
+                new TextRun({
+                  text: "Total",
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        }),
+
+
+        new TableCell({
+
+          width: {
+            size: 11,
+            type: WidthType.PERCENTAGE
+          },
+
+          verticalAlign:
+            VerticalAlign.CENTER,
+
+          children: [
+
+            new Paragraph({
+
+              alignment:
+                AlignmentType.CENTER,
+
+              children: [
+
+                new TextRun({
+                  text:
+                    total.toFixed(2),
+                  bold: true,
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          ]
+
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  const tabla =
+    new Table({
+
+      width: {
+        size: 100,
+        type: WidthType.PERCENTAGE
+      },
+
+      layout:
+        TableLayoutType.FIXED,
+
+      rows: filas
+
+    });
+
+
+  return [
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      children: [
+
+        new TextRun({
+          text: "Rúbrica Analítica",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    }),
+
+    ...datosInstrumento,
+
+    tabla
+
+  ];
+
+} 
+
+function construirPruebaObjetivaWordMaestro(
+  instrumento
+){
+
+  if(
+    typeof docx === "undefined" ||
+    !instrumento
+  ){
+    return [];
+  }
+
+
+  const {
+    Paragraph,
+    TextRun,
+    AlignmentType,
+    PageBreak
+  } = docx;
+
+
+  const prueba =
+    instrumento.contenido || {};
+
+
+  const items =
+    Array.isArray(prueba.items)
+      ? prueba.items
+      : [];
+
+
+  if(items.length === 0){
+    return [];
+  }
+
+
+  const cantidadItems =
+    items.length;
+
+
+  const valorTotal =
+    Number(
+      prueba.valorTotal ??
+      instrumento.valor ??
+      0
+    );
+
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const asignatura =
+    fuente?.asignatura || {};
+
+
+  const instrucciones =
+    String(
+      prueba.instruccionesGenerales || ""
+    ).replace(
+      /Responda\s+los\s+\d+\s+ítems/i,
+      `Responda los ${cantidadItems} ítems`
+    );
+
+
+  const contenido = [];
+
+
+  /*
+    TÍTULO
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      spacing: {
+        after: 120
+      },
+
+      children: [
+
+        new TextRun({
+          text:
+            prueba.titulo ||
+            "Prueba objetiva",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  /*
+    ASIGNATURA Y CÓDIGO
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      spacing: {
+        after: 240
+      },
+
+      children: [
+
+        new TextRun({
+          text: "Asignatura: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text:
+            asignatura.nombre || "",
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text: "     Código: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text:
+            asignatura.codigo || "",
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  /*
+    DATOS DEL ESTUDIANTE
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      spacing: {
+        after: 100
+      },
+
+      children: [
+
+        new TextRun({
+          text: "Nombre: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text:
+            "________________________________________",
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  contenido.push(
+
+    new Paragraph({
+
+      spacing: {
+        after: 100
+      },
+
+      children: [
+
+        new TextRun({
+          text: "Matrícula: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text: "________________",
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text: "     Sección: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text: "__________",
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text: "     Fecha: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text: "________________",
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  contenido.push(
+
+    new Paragraph({
+
+      spacing: {
+        after: 220
+      },
+
+      children: [
+
+        new TextRun({
+          text: "Valor: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text:
+            `${valorTotal} ${
+              valorTotal === 1
+                ? "punto"
+                : "puntos"
+            }`,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  /*
+    INSTRUCCIONES
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      spacing: {
+        after: 80
+      },
+
+      children: [
+
+        new TextRun({
+          text: "Instrucciones:",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    }),
+
+    new Paragraph({
+
+      spacing: {
+        after: 260
+      },
+
+      children: [
+
+        new TextRun({
+          text: instrucciones,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  /*
+    CUERPO DE LA PRUEBA
+  */
+
+  items.forEach(
+    item => {
+
+
+      contenido.push(
+
+        new Paragraph({
+
+          keepNext: true,
+
+          spacing: {
+            before: 180,
+            after: 100
+          },
+
+          children: [
+
+            new TextRun({
+              text:
+                `${Number(
+                  item.numero || 0
+                )}. `,
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            }),
+
+            new TextRun({
+              text:
+                String(
+                  item.tipo ===
+                    "completacion"
+                    ? (
+                        item.enunciado || ""
+                      ).replace(
+                        /_{3,}/g,
+                        "______________________________"
+                      )
+                    : (
+                        item.enunciado || ""
+                      )
+                ),
+              font: "Book Antiqua",
+              size: 20
+            })
+
+          ]
+
+        })
+
+      );
+
+
+      /*
+        SELECCIÓN ÚNICA Y MÚLTIPLE
+      */
+
+      if(
+        (
+          item.tipo ===
+            "seleccion_unica" ||
+          item.tipo ===
+            "seleccion_multiple"
+        ) &&
+        Array.isArray(
+          item.alternativas
+        )
+      ){
+
+        item.alternativas.forEach(
+          alternativa => {
+
+            contenido.push(
+
+              new Paragraph({
+
+                indent: {
+                  left: 360
+                },
+
+                spacing: {
+                  after: 70
+                },
+
+                children: [
+
+                  new TextRun({
+                    text:
+                      `${alternativa.letra || ""}. `,
+                    bold: true,
+                    font: "Book Antiqua",
+                    size: 20
+                  }),
+
+                  new TextRun({
+                    text:
+                      String(
+                        alternativa.texto || ""
+                      ),
+                    font: "Book Antiqua",
+                    size: 20
+                  })
+
+                ]
+
+              })
+
+            );
+
+          }
+        );
+
+      }
+
+
+      /*
+        VERDADERO / FALSO
+      */
+
+      else if(
+        item.tipo ===
+          "verdadero_falso"
+      ){
+
+        contenido.push(
+
+          new Paragraph({
+
+            indent: {
+              left: 360
+            },
+
+            children: [
+
+              new TextRun({
+                text: "☐ Verdadero",
+                font: "Book Antiqua",
+                size: 20
+              })
+
+            ]
+
+          }),
+
+          new Paragraph({
+
+            indent: {
+              left: 360
+            },
+
+            spacing: {
+              after: 80
+            },
+
+            children: [
+
+              new TextRun({
+                text: "☐ Falso",
+                font: "Book Antiqua",
+                size: 20
+              })
+
+            ]
+
+          })
+
+        );
+
+      }
+
+
+      /*
+        PAREAMIENTO
+      */
+
+      else if(
+        item.tipo ===
+          "pareamiento" &&
+        Array.isArray(
+          item.premisas
+        ) &&
+        Array.isArray(
+          item.opciones
+        )
+      ){
+
+        contenido.push(
+
+          new Paragraph({
+
+            keepNext: true,
+
+            spacing: {
+              before: 80,
+              after: 70
+            },
+
+            children: [
+
+              new TextRun({
+                text: "Premisas",
+                bold: true,
+                font: "Book Antiqua",
+                size: 20
+              })
+
+            ]
+
+          })
+
+        );
+
+
+        item.premisas.forEach(
+          premisa => {
+
+            contenido.push(
+
+              new Paragraph({
+
+                keepNext: true,
+
+                indent: {
+                  left: 360
+                },
+
+                spacing: {
+                  after: 60
+                },
+
+                children: [
+
+                  new TextRun({
+                    text:
+                      `_____ ${premisa.id || ""}. ${premisa.texto || ""}`,
+                    font: "Book Antiqua",
+                    size: 20
+                  })
+
+                ]
+
+              })
+
+            );
+
+          }
+        );
+
+
+        contenido.push(
+
+          new Paragraph({
+
+            keepNext: true,
+
+            spacing: {
+              before: 100,
+              after: 70
+            },
+
+            children: [
+
+              new TextRun({
+                text: "Opciones",
+                bold: true,
+                font: "Book Antiqua",
+                size: 20
+              })
+
+            ]
+
+          })
+
+        );
+
+
+        item.opciones.forEach(
+          opcion => {
+
+            contenido.push(
+
+              new Paragraph({
+
+                indent: {
+                  left: 540
+                },
+
+                spacing: {
+                  after: 60
+                },
+
+                children: [
+
+                  new TextRun({
+                    text:
+                      `${opcion.letra || ""}. `,
+                    bold: true,
+                    font: "Book Antiqua",
+                    size: 20
+                  }),
+
+                  new TextRun({
+                    text:
+                      String(
+                        opcion.texto || ""
+                      ),
+                    font: "Book Antiqua",
+                    size: 20
+                  })
+
+                ]
+
+              })
+
+            );
+
+          }
+        );
+
+      }
+
+
+      /*
+        RESPUESTA CORTA
+      */
+
+      else if(
+        item.tipo ===
+          "respuesta_corta"
+      ){
+
+        const cantidadLineas =
+          item.espacioRespuesta ===
+            "dos_lineas"
+            ? 2
+            : 1;
+
+
+        for(
+          let i = 0;
+          i < cantidadLineas;
+          i++
+        ){
+
+          contenido.push(
+
+            new Paragraph({
+
+              indent: {
+                left: 360
+              },
+
+              spacing: {
+                after: 100
+              },
+
+              children: [
+
+                new TextRun({
+                  text:
+                    "__________________________________________",
+                  font: "Book Antiqua",
+                  size: 20
+                })
+
+              ]
+
+            })
+
+          );
+
+        }
+
+      }
+
+
+      /*
+        ORDENAMIENTO
+      */
+
+      else if(
+        item.tipo ===
+          "ordenamiento" &&
+        Array.isArray(
+          item.elementos
+        )
+      ){
+
+        item.elementos.forEach(
+          elemento => {
+
+            contenido.push(
+
+              new Paragraph({
+
+                indent: {
+                  left: 360
+                },
+
+                spacing: {
+                  after: 70
+                },
+
+                children: [
+
+                  new TextRun({
+                    text:
+                      `_____ ${elemento.id || ""}. ${elemento.texto || ""}`,
+                    font: "Book Antiqua",
+                    size: 20
+                  })
+
+                ]
+
+              })
+
+            );
+
+          }
+        );
+
+      }
+
+
+      /*
+        COMPLETACIÓN
+
+        No se agrega una línea adicional
+        porque el espacio de respuesta
+        ya forma parte del enunciado.
+      */
+
+    }
+  );
+
+
+  /*
+    SALTO DE PÁGINA ANTES DE LA PAUTA
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      children: [
+        new PageBreak()
+      ]
+
+    })
+
+  );
+
+
+  /*
+    PAUTA DE RESPUESTAS
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      spacing: {
+        after: 220
+      },
+
+      children: [
+
+        new TextRun({
+          text:
+            "Pauta de respuestas — Uso docente",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  items.forEach(
+    item => {
+
+      let respuesta = "";
+
+
+      if(
+        item.tipo ===
+          "seleccion_unica" &&
+        item.respuestaCorrecta
+      ){
+
+        if(
+          typeof item.respuestaCorrecta ===
+            "object"
+        ){
+
+          respuesta =
+            `${item.respuestaCorrecta.letra || ""}. ` +
+            `${item.respuestaCorrecta.texto || ""}`;
+
+        }
+        else{
+
+          respuesta =
+            String(
+              item.respuestaCorrecta
+            );
+
+        }
+
+      }
+
+
+      else if(
+        item.tipo ===
+          "seleccion_multiple" &&
+        Array.isArray(
+          item.respuestasCorrectas
+        )
+      ){
+
+        respuesta =
+          item.respuestasCorrectas
+            .map(
+              opcion => {
+
+                if(
+                  typeof opcion ===
+                    "object"
+                ){
+
+                  return (
+                    `${opcion.letra || ""}. ` +
+                    `${opcion.texto || ""}`
+                  );
+
+                }
+
+                return String(opcion);
+
+              }
+            )
+            .join(" | ");
+
+      }
+
+
+      else if(
+        item.tipo ===
+          "verdadero_falso"
+      ){
+
+        respuesta =
+          String(
+            item.respuestaCorrecta || ""
+          );
+
+      }
+
+
+      else if(
+        item.tipo ===
+          "pareamiento" &&
+        Array.isArray(
+          item.correspondenciasCorrectas
+        )
+      ){
+
+        respuesta =
+          item.correspondenciasCorrectas
+            .map(
+              correspondencia =>
+                `${correspondencia.premisaId || ""} → ` +
+                `${correspondencia.opcionLetra || ""}`
+            )
+            .join(" | ");
+
+      }
+
+
+      else if(
+        item.tipo ===
+          "completacion" ||
+        item.tipo ===
+          "respuesta_corta"
+      ){
+
+        respuesta =
+          String(
+            item.respuestaCorrecta || ""
+          );
+
+      }
+
+
+      else if(
+        item.tipo ===
+          "ordenamiento" &&
+        Array.isArray(
+          item.ordenCorrecto
+        )
+      ){
+
+        respuesta =
+          item.ordenCorrecto
+            .join(" → ");
+
+      }
+
+
+      contenido.push(
+
+        new Paragraph({
+
+          spacing: {
+            after: 100
+          },
+
+          children: [
+
+            new TextRun({
+              text:
+                `${Number(
+                  item.numero || 0
+                )}. `,
+              bold: true,
+              font: "Book Antiqua",
+              size: 20
+            }),
+
+            new TextRun({
+              text: respuesta,
+              font: "Book Antiqua",
+              size: 20
+            })
+
+          ]
+
+        })
+
+      );
+
+    }
+  );
+
+
+  /*
+    VALOR Y CRITERIO DE CALIFICACIÓN
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      spacing: {
+        before: 240,
+        after: 100
+      },
+
+      children: [
+
+        new TextRun({
+          text: "Valor total: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text:
+            `${valorTotal} ${
+              valorTotal === 1
+                ? "punto"
+                : "puntos"
+            }`,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    }),
+
+
+    new Paragraph({
+
+      children: [
+
+        new TextRun({
+          text:
+            "Criterio de calificación: ",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        }),
+
+        new TextRun({
+          text:
+            `(Cantidad de aciertos ÷ ${cantidadItems}) × ${valorTotal}`,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  return contenido;
+
+}  
+
+ function construirInstrumentosWordMaestro(){
+
+  if(
+    typeof docx === "undefined" ||
+    !datosGuia
+  ){
+    return [];
+  }
+
+
+  const {
+    Paragraph,
+    TextRun,
+    AlignmentType,
+    PageBreak
+  } = docx;
+
+
+  const fuente =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.fuente;
+
+
+  const rubros =
+    fuente
+      ?.sistemaEvaluacion
+      ?.rubrosAceptados;
+
+
+  const elaborados =
+    datosGuia
+      ?.instrumentosEvaluacion
+      ?.elaborados;
+
+
+  if(
+    !Array.isArray(rubros) ||
+    !Array.isArray(elaborados)
+  ){
+    return [];
+  }
+
+
+  const contenido = [];
+
+
+  /*
+    TÍTULO GENERAL DE INSTRUMENTOS
+  */
+
+  contenido.push(
+
+    new Paragraph({
+
+      children: [
+        new PageBreak()
+      ]
+
+    }),
+
+
+    new Paragraph({
+
+      alignment:
+        AlignmentType.CENTER,
+
+      spacing: {
+        after: 240
+      },
+
+      children: [
+
+        new TextRun({
+          text:
+            "Instrumentos de Evaluación",
+          bold: true,
+          font: "Book Antiqua",
+          size: 20
+        })
+
+      ]
+
+    })
+
+  );
+
+
+  let cantidadAgregada = 0;
+
+
+  /*
+    RECORRER EN EL MISMO ORDEN
+    DEL SISTEMA DE EVALUACIÓN
+  */
+
+  rubros.forEach(
+    rubro => {
+
+
+      const actividades =
+        Array.isArray(
+          rubro?.actividades
+        )
+          ? rubro.actividades
+          : [];
+
+
+      actividades.forEach(
+        (
+          actividad,
+          indiceActividad
+        ) => {
+
+
+          const instrumentos =
+            Array.isArray(
+              actividad?.instrumentos
+            )
+              ? actividad.instrumentos
+              : [];
+
+
+          instrumentos.forEach(
+            (
+              nombreInstrumento,
+              indiceInstrumento
+            ) => {
+
+
+              /*
+                LOCALIZAR EL INSTRUMENTO
+                ACEPTADO MEDIANTE SU
+                IDENTIDAD REAL
+              */
+
+              const elaborado =
+                elaborados.find(
+                  item =>
+
+                    item?.rubro ===
+                      rubro?.rubro &&
+
+                    Number(
+                      item?.indiceActividad
+                    ) ===
+                      Number(
+                        indiceActividad
+                      ) &&
+
+                    Number(
+                      item?.indiceInstrumento
+                    ) ===
+                      Number(
+                        indiceInstrumento
+                      )
+
+                );
+
+
+              if(!elaborado){
+
+                console.warn(
+                  "Instrumento no encontrado:",
+                  {
+                    rubro:
+                      rubro?.rubro,
+                    indiceActividad,
+                    indiceInstrumento,
+                    nombreInstrumento
+                  }
+                );
+
+                return;
+
+              }
+
+
+              /*
+                CADA INSTRUMENTO COMIENZA
+                EN UNA PÁGINA NUEVA
+              */
+
+              if(cantidadAgregada > 0){
+
+                contenido.push(
+
+                  new Paragraph({
+
+                    children: [
+                      new PageBreak()
+                    ]
+
+                  })
+
+                );
+
+              }
+
+
+              let bloque = [];
+
+
+              /*
+                IDENTIFICAR EL TIPO
+                Y UTILIZAR SU
+                CONSTRUCTOR REAL
+              */
+
+              const tipoInstrumento =
+                String(
+                  elaborado.instrumento ||
+                  nombreInstrumento ||
+                  ""
+                )
+                  .trim()
+                  .toLowerCase();
+
+
+              if(
+                tipoInstrumento ===
+                "escala de estimación"
+              ){
+
+                bloque =
+                  construirEscalaEstimacionWordMaestro(
+                    elaborado
+                  );
+
+              }
+
+
+              else if(
+                tipoInstrumento ===
+                "lista de cotejo"
+              ){
+
+                bloque =
+                  construirListaCotejoWordMaestro(
+                    elaborado
+                  );
+
+              }
+
+
+              else if(
+                tipoInstrumento ===
+                "rúbrica" ||
+                tipoInstrumento ===
+                "rubrica"
+              ){
+
+                bloque =
+                  construirRubricaWordMaestro(
+                    elaborado
+                  );
+
+              }
+
+
+              else if(
+                tipoInstrumento ===
+                "prueba objetiva"
+              ){
+
+                bloque =
+                  construirPruebaObjetivaWordMaestro(
+                    elaborado
+                  );
+
+              }
+
+
+              else{
+
+                console.warn(
+                  "Tipo de instrumento no reconocido:",
+                  elaborado.instrumento
+                );
+
+              }
+
+
+              /*
+                INCORPORAR EL BLOQUE
+                AL DOCUMENTO MAESTRO
+              */
+
+              if(
+                Array.isArray(bloque) &&
+                bloque.length > 0
+              ){
+
+                contenido.push(
+                  ...bloque
+                );
+
+                cantidadAgregada++;
+
+              }
+
+
+            }
+          );
+
+
+        }
+      );
+
+
+    }
+  );
+
+
+  console.log(
+    "Instrumentos incorporados al Word maestro:",
+    cantidadAgregada
+  );
+
+
+  return contenido;
+
+} 
+
+async function descargarGuiaDocenteWord(){
+
+  if(
+    typeof docx === "undefined" ||
+    !datosGuia
+  ){
+
+    alert(
+      "No fue posible preparar la Guía Docente para descargar."
+    );
+
+    return;
+  }
+
+
+  const {
+    Document,
+    Packer,
+    Paragraph,
+    TextRun,
+    PageBreak
+  } = docx;
+
+
+  /*
+    CONSTRUIR LOS TRES BLOQUES
+    PRINCIPALES
+  */
+
+  const datosGenerales =
+    construirDatosGeneralesWordMaestro();
+  
+  const cronograma =
+    construirCronogramaWordMaestro();
+
+
+  const sistemaEvaluacion =
+    construirSistemaEvaluacionWordMaestro();
+
+  const bibliografia =
+    construirBibliografiaWordMaestro();
+
+  const instrumentos =
+    construirInstrumentosWordMaestro();
+
+  
+/*
+  TABLA DE ELABORACIÓN, REVISIÓN Y APROBACIÓN
+  AL FINAL DE LOS INSTRUMENTOS
+*/
+
+const celdaFirma = (texto) =>
+  new docx.TableCell({
+    width: {
+      size: 33.33,
+      type: docx.WidthType.PERCENTAGE
+    },
+    verticalAlign: docx.VerticalAlign.TOP,
+    margins: {
+      top: 80,
+      bottom: 80,
+      left: 120,
+      right: 120
+    },
+    children: [
+      new docx.Paragraph({
+        children: [
+          new docx.TextRun({
+            text: texto,
+            bold: true,
+            font: "Book Antiqua",
+            size: 20,
+            color: "000000"
+          })
+        ]
+      })
+    ]
+  });
+
+const tablaFirmas = new docx.Table({
+  width: {
+    size: 100,
+    type: docx.WidthType.PERCENTAGE
+  },
+  columnWidths: [3120, 3120, 3120],
+  rows: [
+    new docx.TableRow({
+      children: [
+        celdaFirma("Elaborado por:"),
+        celdaFirma("Revisado por:"),
+        celdaFirma("Aprobado por:")
+      ]
+    }),
+    new docx.TableRow({
+      children: [
+        celdaFirma("Cargo:"),
+        celdaFirma("Cargo:"),
+        celdaFirma("Cargo:")
+      ]
+    }),
+    new docx.TableRow({
+      children: [
+        celdaFirma("Fecha:"),
+        celdaFirma("Fecha:"),
+        celdaFirma("Fecha:")
+      ]
+    })
+  ]
+});
+
+
+  const anexos = [
+  new docx.Paragraph({
+    spacing: {
+      before: 240,
+      after: 160
+    },
+    children: [
+      new docx.TextRun({
+        text: "XIII. Anexos:",
+        bold: true,
+        font: "Book Antiqua",
+        size: 20,
+        color: "000000"
+      })
+    ]
+  })
+];
+
+  if(
+    !Array.isArray(cronograma) ||
+    cronograma.length === 0
+  ){
+
+    alert(
+      "No fue posible incorporar el Cronograma a la Guía Docente."
+    );
+
+    return;
+  }
+
+
+  if(
+    !Array.isArray(sistemaEvaluacion) ||
+    sistemaEvaluacion.length === 0
+  ){
+
+    alert(
+      "No fue posible incorporar el Sistema de Evaluación a la Guía Docente."
+    );
+
+    return;
+  }
+
+
+  if(
+    !Array.isArray(instrumentos) ||
+    instrumentos.length === 0
+  ){
+
+    alert(
+      "No fue posible incorporar los Instrumentos de Evaluación a la Guía Docente."
+    );
+
+    return;
+  }
+
+  /*
+  CONTENIDO DEL DOCUMENTO MAESTRO
+
+  IX. Datos Generales
+  ↓
+  X. Cronograma
+  ↓
+  XI. Sistema de Evaluación
+  ↓
+  XII. Recursos bibliográficos actualizados
+  ↓
+  XIII. Anexos
+      Instrumentos de Evaluación
+*/
+
+const contenido = [
+
+  
+  ...datosGenerales,
+
+  new Paragraph({
+    spacing: {
+      before: 0,
+      after: 0,
+      line: 20,
+      lineRule: "exact"
+    },
+    children: [
+      new TextRun({
+        text: "",
+        size: 2
+      })
+    ]
+  }),
+
+  ...cronograma,
+
+    new Paragraph({
+
+      children: [
+        new PageBreak()
+      ]
+
+    }),
+
+...sistemaEvaluacion,
+
+...bibliografia,
+...anexos,
+...instrumentos,
+
+// Espacio antes del cajetín final
+new docx.Paragraph({
+  spacing: {
+    before: 0,
+    after: 160
+  },
+  children: []
+}),
+
+tablaFirmas
+      
+  ];
+
+
+  /*
+    CREAR DOCUMENTO DOCX
+  */
+
+  /*
+  CARGAR LOGOTIPO INSTITUCIONAL
+  PARA EL ENCABEZADO DE WORD
+*/
+
+const respuestaLogo = await fetch("logo-unphu.png");
+
+if (!respuestaLogo.ok) {
+  throw new Error(
+    "No se pudo cargar el logotipo institucional de la UNPHU."
+  );
+}
+
+const logoUnphu = await respuestaLogo.arrayBuffer();
+
+  
+/*
+  ENCABEZADO INSTITUCIONAL DE LA GUÍA DOCENTE
+*/
+
+const textoEncabezado = (texto, negrita = true) =>
+  new docx.TextRun({
+    text: texto,
+    bold: true,
+    font: "Book Antiqua",
+    size: 24,
+    color: "000000"
+  });
+
+const parrafoEncabezado = (
+  texto,
+  alineacion = docx.AlignmentType.LEFT,
+  negrita = false
+) =>
+  new docx.Paragraph({
+    alignment: alineacion,
+    spacing: {
+      before: 0,
+      after: 0
+    },
+    children: [
+      textoEncabezado(texto, negrita)
+    ]
+  });
+
+const bordesEncabezado = {
+  top: {
+    style: docx.BorderStyle.SINGLE,
+    size: 4,
+    color: "888888"
+  },
+  bottom: {
+    style: docx.BorderStyle.SINGLE,
+    size: 4,
+    color: "888888"
+  },
+  left: {
+    style: docx.BorderStyle.SINGLE,
+    size: 4,
+    color: "888888"
+  },
+  right: {
+    style: docx.BorderStyle.SINGLE,
+    size: 4,
+    color: "888888"
+  }
+};
+
+const celdaEncabezado = (contenido, opciones = {}) =>
+  new docx.TableCell({
+    rowSpan: opciones.rowSpan || 1,
+    borders: bordesEncabezado,
+    verticalAlign: docx.VerticalAlign.CENTER,
+    margins: {
+      top: 50,
+      bottom: 50,
+      left: 90,
+      right: 90
+    },
+    children: contenido
+  });
+
+const tablaEncabezadoInstitucional = new docx.Table({
+  width: {
+    size: 100,
+    type: docx.WidthType.PERCENTAGE
+  },
+  columnWidths: [2700, 3500, 2800],
+  rows: [
+    new docx.TableRow({
+      children: [
+        celdaEncabezado([
+          new docx.Paragraph({
+            alignment: docx.AlignmentType.CENTER,
+            spacing: {
+              before: 0,
+              after: 0
+            },
+            children: [
+              new docx.ImageRun({
+                data: logoUnphu,
+                transformation: {
+                  width: 150,
+                  height: 50
+                },
+                type: "png"
+              })
+            ]
+          })
+        ], {
+          rowSpan: 3
+        }),
+
+        celdaEncabezado([
+          parrafoEncabezado(
+            "Dirección de Desarrollo Curricular",
+            docx.AlignmentType.CENTER,
+            true
+          ),
+          parrafoEncabezado(
+            "y Profesoral",
+            docx.AlignmentType.CENTER,
+            true
+          ),
+          parrafoEncabezado(
+            "Escuela y/o Departamento de...",
+            docx.AlignmentType.CENTER,
+            true
+          ),
+          parrafoEncabezado(
+            "Guía Docente",
+            docx.AlignmentType.CENTER,
+            true
+          )
+        ], {
+          rowSpan: 3
+        }),
+
+        celdaEncabezado([
+          parrafoEncabezado(
+            "Código: VCAC-208-FOR-007"
+          )
+        ])
+      ]
+    }),
+
+    new docx.TableRow({
+      children: [
+        celdaEncabezado([
+          parrafoEncabezado("Versión: 5")
+        ])
+      ]
+    }),
+
+    new docx.TableRow({
+      children: [
+        celdaEncabezado([
+          parrafoEncabezado("Fecha: 24/03/2026")
+        ])
+      ]
+    })
+  ]
+});
+
+
+  const documento =
+    new Document({
+
+      styles: {
+
+        default: {
+
+          document: {
+
+            run: {
+              font: "Book Antiqua",
+              size: 20
+            },
+
+            paragraph: {
+              spacing: {
+                after: 0
+              }
+            }
+
+          }
+
+        }
+
+      },
+
+
+      
+sections: [
+
+  {
+
+    properties: {
+
+      page: {
+
+        margin: {
+          top: 2300,
+          right: 720,
+          bottom: 720,
+          left: 720,
+          header: 360
+        }
+
+      }
+
+    },
+
+    headers: {
+      default: new docx.Header({
+        children: [
+          tablaEncabezadoInstitucional
+        ]
+      })
+    },
+
+    children:
+      contenido
+
+  }
+
+]
+
+
+    });
+
+
+  /*
+    GENERAR EL ARCHIVO
+  */
+
+  try{
+
+    const blob =
+      await Packer.toBlob(
+        documento
+      );
+
+
+    const url =
+      URL.createObjectURL(
+        blob
+      );
+
+
+    const enlace =
+      document.createElement(
+        "a"
+      );
+
+
+    /*
+      NOMBRE DE LA ASIGNATURA
+    */
+
+    const nombreAsignatura =
+      datosGuia
+        ?.instrumentosEvaluacion
+        ?.fuente
+        ?.asignatura
+        ?.nombre
+        ?.trim()
+        ||
+        "Guia_Docente";
+
+
+   
+    const fuente =
+      datosGuia?.instrumentosEvaluacion?.fuente;
+
+    const codigoAsignatura =
+      String(
+        fuente?.asignatura?.codigo ||
+        datosGuia?.configuracion?.codigoAsignatura ||
+        "SIN-CODIGO"
+      ).trim();
+
+    const limpiarNombre = texto =>
+      String(texto || "")
+        .replace(/[\\/:*?"<>|]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const fechaRegistrada =
+      datosGuia.fechaFinalizacion ||
+      respaldoGuia?.fechaFinalizacion;
+
+    let fechaNombre = "SIN-FECHA";
+
+    if (fechaRegistrada) {
+      const fecha = new Date(fechaRegistrada);
+
+      if (!Number.isNaN(fecha.getTime())) {
+        const dia = String(fecha.getUTCDate()).padStart(2, "0");
+        const mes = String(fecha.getUTCMonth() + 1).padStart(2, "0");
+        const anio = fecha.getUTCFullYear();
+
+        fechaNombre = `${dia}-${mes}-${anio}`;
+      }
+    }
+
+    const nombreArchivo =
+      "Guía Docente-" +
+      limpiarNombre(codigoAsignatura) + "-" +
+      limpiarNombre(nombreAsignatura) + "-" +
+      fechaNombre +
+      ".docx";
+
+    enlace.href = url;
+    enlace.download = nombreArchivo;
+
+
+
+    document.body.appendChild(
+      enlace
+    );
+
+
+    enlace.click();
+
+
+    enlace.remove();
+
+
+    setTimeout(
+      () =>
+        URL.revokeObjectURL(
+          url
+        ),
+      1000
+    );
+
+
+  }
+  catch(error){
+
+    console.error(
+      "Error al generar la Guía Docente:",
+      error
+    );
+
+
+    alert(
+      "Ocurrió un error al generar el documento Word de la Guía Docente."
+    );
+
+  }
+
+}
+
+async function crearNuevaGuiaDocente(){
+  if (ocupadoV2 || !baseV2 || edicionV2() || datosGuia?.estadoGuia !== 'finalizada') return;
+  if (!confirm('¿Crear una nueva guía? Se conservará el historial y se limpiarán el respaldo de trabajo y el borrador temporal de la prueba.')) return;
+  bloquearV2(true);
+  try { await confirmarV2(null,null); location.assign('index.html'); }
+  catch (e) { bloquearV2(false); alert('No se pudo iniciar otra guía. ' + e.message); }
+}
+
+function mostrarErrorRevision(mensaje){
+
+  document
+    .getElementById("cargando")
+    .style.display = "none";
+
+  document
+    .getElementById("revisionGuia")
+    .style.display = "none";
+
+  document
+    .getElementById("errorRevision")
+    .style.display = "block";
+
+  document
+    .getElementById(
+      "mensajeErrorRevision"
+    )
+    .textContent = mensaje;
+
+}
+
+document
+  .getElementById("btnDescargarGuia")
+  .addEventListener(
+    "click",
+    descargarGuiaDocenteWord
+  );  
+
+document
+  .getElementById("btnVolverGuia")
+  .addEventListener(
+    "click",
+    function(){
+
+      const parametros =
+        new URLSearchParams(
+          window.location.search
+        );
+
+      const idGuiaFinalizada =
+        parametros.get(
+          "guia"
+        );
+
+
+      if(idGuiaFinalizada){
+
+        window.location.href =
+          "mis-guias.html";
+
+        return;
+      }
+
+
+      window.location.href =
+        "instrumentos.html";
+
+    }
+  );
+
+  document
+  .getElementById("btnNuevaGuia")
+  .addEventListener(
+    "click",
+    crearNuevaGuiaDocente
+  );
+  
+document
+  .getElementById("btnFinalizarGuia")
+  .addEventListener(
+    "click",
+    finalizarGuiaDocente
+  );
+  
+
+document.addEventListener(
+  "DOMContentLoaded",
+  iniciarV2
+);
+
+</script>
+
+</body>
+
+</html>
