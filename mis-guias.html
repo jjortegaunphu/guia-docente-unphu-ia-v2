@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>
+    V2 · Mis Guías Finalizadas | Guía Docente UNPHU IA
+  </title>
+
+  <style>
+
+    :root {
+      --verde-unphu: #006b54;
+      --verde-oscuro: #004c3f;
+      --verde-claro: #e9f4f1;
+      --blanco: #ffffff;
+      --gris-fondo: #f5f7f7;
+      --gris-texto: #4b5563;
+      --texto: #1f2937;
+    }
+
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+
+    body {
+      font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+      background:
+        var(--gris-fondo);
+
+      color:
+        var(--texto);
+
+      min-height: 100vh;
+    }
+
+
+    /* ENCABEZADO */
+
+    header {
+
+      background:
+        linear-gradient(
+          135deg,
+          var(--verde-oscuro),
+          var(--verde-unphu)
+        );
+
+      color:
+        var(--blanco);
+
+      padding:
+        20px 8%;
+    }
+
+
+    .header-content {
+
+      max-width:
+        1200px;
+
+      margin:
+        auto;
+    }
+
+
+    .header-main {
+
+      display:
+        flex;
+
+      align-items:
+        center;
+
+      gap:
+        24px;
+    }
+
+
+    .logo-unphu {
+
+      width:
+        190px;
+
+      height:
+        auto;
+
+      background:
+        var(--blanco);
+
+      padding:
+        8px 10px;
+
+      border-radius:
+        6px;
+
+      flex-shrink:
+        0;
+    }
+
+
+    .header-text {
+
+      border-left:
+        1px solid
+        rgba(
+          255,
+          255,
+          255,
+          0.45
+        );
+
+      padding-left:
+        24px;
+    }
+
+
+    header h1 {
+
+      font-size:
+        30px;
+
+      margin-bottom:
+        6px;
+    }
+
+
+    header p {
+
+      font-size:
+        16px;
+
+      opacity:
+        0.95;
+    }
+
+
+    /* CONTENIDO */
+
+    main {
+
+      max-width:
+        1100px;
+
+      margin:
+        auto;
+
+      padding:
+        55px 25px;
+    }
+
+
+    .barra-superior {
+
+      margin-bottom:
+        30px;
+    }
+
+
+    .volver {
+
+      color:
+        var(--verde-unphu);
+
+      text-decoration:
+        none;
+
+      font-weight:
+        bold;
+    }
+
+
+    .volver:hover {
+
+      text-decoration:
+        underline;
+    }
+
+
+    .titulo-seccion {
+
+      margin-bottom:
+        32px;
+    }
+
+
+    .titulo-seccion h2 {
+
+      color:
+        var(--verde-oscuro);
+
+      font-size:
+        28px;
+
+      margin-bottom:
+        10px;
+    }
+
+
+    .titulo-seccion p {
+
+      color:
+        var(--gris-texto);
+
+      line-height:
+        1.6;
+    }
+
+
+    /* LISTA DE GUÍAS */
+
+    .lista-guias {
+
+      display:
+        grid;
+
+      gap:
+        20px;
+    }
+
+
+    .guia-card {
+
+      background:
+        var(--blanco);
+
+      border:
+        1px solid #e1e7e5;
+
+      border-radius:
+        14px;
+
+      padding:
+        26px;
+
+      box-shadow:
+        0 6px 18px
+        rgba(
+          0,
+          76,
+          63,
+          0.07
+        );
+    }
+
+
+    .guia-card h3 {
+
+      color:
+        var(--verde-oscuro);
+
+      margin-bottom:
+        14px;
+
+      font-size:
+        21px;
+    }
+
+
+    .guia-card p {
+
+      color:
+        var(--gris-texto);
+
+      margin-bottom:
+        8px;
+
+      line-height:
+        1.5;
+    }
+
+
+    .estado {
+
+      display:
+        inline-block;
+
+      margin-top:
+        8px;
+
+      padding:
+        6px 10px;
+
+      background:
+        var(--verde-claro);
+
+      color:
+        var(--verde-oscuro);
+
+      border-radius:
+        6px;
+
+      font-size:
+        13px;
+
+      font-weight:
+        bold;
+    }
+
+
+    .sin-guias {
+
+      background:
+        var(--blanco);
+
+      border:
+        1px solid #e1e7e5;
+
+      border-radius:
+        14px;
+
+      padding:
+        35px;
+
+      text-align:
+        center;
+
+      color:
+        var(--gris-texto);
+    }
+
+
+    /* PIE */
+
+    footer {
+
+      text-align:
+        center;
+
+      color:
+        #6b7280;
+
+      font-size:
+        13px;
+
+      padding:
+        30px 20px;
+    }
+
+
+    /* CELULARES */
+
+    @media (max-width: 750px) {
+
+      .header-main {
+
+        flex-direction:
+          column;
+
+        align-items:
+          flex-start;
+
+        gap:
+          16px;
+      }
+
+
+      .header-text {
+
+        border-left:
+          none;
+
+        padding-left:
+          0;
+      }
+
+
+      .logo-unphu {
+
+        width:
+          165px;
+      }
+
+
+      header h1 {
+
+        font-size:
+          25px;
+      }
+
+    }
+
+  main{max-width:1270px;padding:26px 4%}
+header{padding:16px 4%}
+main h2,aside h3{color:var(--verde-oscuro)}
+.top,.acciones{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{margin-bottom:18px}
+.top>span{font-size:14px;color:#45635b}
+.caja,dialog{background:white;padding:18px;border-radius:14px;border:1px solid #dce7e2}
+.filtros,.columnas{display:grid;gap:14px}
+.filtros{grid-template-columns:1.25fr 1.4fr 1.35fr .62fr auto;align-items:end;margin-bottom:22px}
+.columnas{grid-template-columns:minmax(255px,30%) minmax(0,1fr);align-items:start;gap:22px}
+.filtros label{font-size:13px;color:#254c43;font-weight:bold;min-width:0}
+.filtros select,#buscar,#orden,button,.acciones a{font:inherit;font-size:14px;border:1px solid #c9dad5;padding:10px;border-radius:8px;background:#fff;color:#144f44;min-height:40px}
+.filtros select,#buscar{display:block;width:100%;margin-top:7px;color:#263934;font-weight:400}
+button,.acciones a{cursor:pointer;font-weight:600;text-decoration:none}
+button:hover,.acciones a:hover{background:#edf7f3}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #338676;outline-offset:2px}
+#alternar{width:100%;margin-bottom:12px}
+#arbol{max-height:62vh;overflow:auto;padding-right:4px}
+#arbol button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:0;font-weight:400}
+#arbol button[aria-pressed=true]{background:#dcefe9;font-weight:bold}
+#arbol b{border-radius:14px;background:#eef3f1;padding:3px 8px;font-size:12px}
+#arbol h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#546965;margin:18px 8px 6px}
+#arbol .rama{padding-left:22px;font-size:13px}
+.resultados .guia-card{padding:20px;min-width:0;overflow-wrap:anywhere}
+.resultados .guia-card h3{margin:10px 0 6px}
+.resultados .guia-card p{font-size:14px}
+.acciones{justify-content:flex-start;gap:8px;margin-top:16px}
+.acciones .primario{background:#006b54;color:white;border-color:#006b54}
+.acciones .peligro{color:#97291e;margin-left:auto;border-color:transparent}
+dialog{margin:auto;width:min(94%,485px);line-height:1.5;padding:24px;color:#243731}
+dialog::backdrop{background:#092c29a6}
+dialog p,dialog label,dialog a{display:block;margin:14px 0;overflow-wrap:anywhere}
+dialog a{color:#00634b}
+#eliminar{background:#982e22;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+#aviso:not(:empty){padding:14px;margin-bottom:14px;background:#fff3db;color:#714518;border-radius:10px}
+#detalleGuia{overflow:auto}
+@media(max-width:950px){.filtros{grid-template-columns:1fr 1fr}}
+@media(max-width:730px){.columnas,.filtros{grid-template-columns:minmax(0,1fr)}#arbol{max-height:200px}.acciones .peligro{margin:0}.columnas{gap:16px}main h2{font-size:22px}.header-main{flex-wrap:wrap}}
+</style>
+
+</head>
+
+
+<body>
+
+
+  <header>
+
+    <div class="header-content">
+
+      <div class="header-main">
+
+        <img
+          src="logo-unphu.png"
+          alt="Universidad Nacional Pedro Henríquez Ureña"
+          class="logo-unphu"
+        >
+
+        <div class="header-text">
+
+          <h1>
+            Guía Docente UNPHU IA
+          </h1>
+
+          <p>
+            Guías docentes finalizadas
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <main>
+  <div class="top"><a href="index.html" class="volver">← Volver al inicio</a><span>V2 · Historial de este navegador</span></div>
+  <div id="aviso" role="alert"></div>
+  <div id="explorador" hidden>
+    <div class="top"><h2>Mis guías finalizadas</h2><span class="estado" id="total"></span></div>
+    <section class="filtros caja" aria-label="Filtros de guías">
+      <label>Buscar asignatura<input type="search" id="buscar" placeholder="Código o nombre de asignatura"></label>
+      <label>Unidad académica<select id="unidad"></select></label>
+      <label>Programa o prefijo<select id="programa"></select></label>
+      <label>Año<select id="anio"></select></label>
+      <button id="limpiar">Limpiar filtros</button>
+    </section>
+    <div class="columnas">
+      <aside class="caja">
+        <div class="top"><h3>Unidades académicas</h3></div>
+        <button id="alternar" aria-pressed="false">Ocultar unidades vacías</button>
+        <div id="arbol"></div>
+      </aside>
+      <div class="resultados">
+        <div class="top"><strong id="cuenta" role="status"></strong>
+          <select aria-label="Orden de las guías" id="orden"><option value="fecha">Más recientes</option><option value="nombre">Asignatura A–Z</option><option value="codigo">Código A–Z</option></select>
+        </div>
+        <section id="listaGuias" class="lista-guias"></section>
+      </div>
+    </div>
+  </div>
+  <section id="detalleGuia" style="display:none"></section>
+  <dialog id="retiro" aria-labelledby="tituloRetiro">
+    <h2 id="tituloRetiro">Eliminar guía finalizada</h2>
+    <p id="destino"></p>
+    <p>Se eliminará del historial de la V2 en este navegador. Esta acción no se puede deshacer.</p>
+    <a id="descarga" target="_blank" rel="noopener">Abrir en otra pestaña para descargar en Word ↗</a>
+    <label><input type="checkbox" id="confirmado"> Ya descargué la guía o acepto eliminarla sin copia.</label>
+    <div class="acciones"><button id="cancelar" autofocus>Cancelar</button><button id="eliminar" disabled>Eliminar guía</button></div>
+  </dialog>
+</main>
+<footer>Guía Docente UNPHU IA · Herramienta de apoyo académico</footer>
+<script src="catalogo-academico.js"></script>
+<script src="database.js"></script>
+<script src="storage.js"></script>
+<script src="migration.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const crear = (tag, texto, clase='') => {
+  const n=document.createElement(tag);
+  n.textContent=texto;
+  n.className=clase;
+  return n;
+};
+let guias=[], resumen, ocultas=false, seleccion=null, enCurso=false;
+const nombre = g => g.nombreAsignatura || 'Guía sin nombre';
+const ruta = g => 'revision.html?guia='+encodeURIComponent(g.id);
+const normal = s => String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[\s‐‑–—-]+/g,'');
+const anio = g => {
+  const d = new Date(g.fechaFinalizacion || g.fechaCreacion || '');
+  return Number.isFinite(d.getTime()) ? String(d.getFullYear()) : 'Sin fecha';
+};
+function opciones(id,titulo,pares){
+  const previo=el(id).value;
+  el(id).replaceChildren(new Option(titulo,''),...pares.map(([v,t])=>new Option(t,v)));
+  if(pares.some(([v])=>v===previo)) el(id).value=previo;
+}
+function elegir(unidad='',prefijo=''){
+  el('unidad').value=unidad;
+  filtros(prefijo);
+  if(matchMedia('(max-width:730px)').matches) el('cuenta').scrollIntoView({block:'center'});
+}
+function filtros(prefijo=el('programa').value){
+  const visibles=resumen.unidades.filter(u=>!ocultas || u.total);
+  opciones('unidad','Todas las unidades',visibles.map(u=>[u.unidad,u.unidad+' ('+u.total+')']));
+  const unidad=el('unidad').value;
+  const programas=visibles.filter(u=>!unidad||u.unidad===unidad).flatMap(u=>u.prefijos);
+  opciones('programa','Todos los prefijos',programas.map(p=>[p.prefijo,
+    p.prefijo+(p.programa?' · '+p.programa:'')+' ('+p.total+')']).sort());
+  el('programa').value=programas.some(p=>p.prefijo===prefijo)?prefijo:'';
+  opciones('anio','Todos',[...new Set(guias.map(anio))].sort().reverse().map(a=>[a,a]));
+  const arbol=el('arbol'), scroll=arbol.scrollTop;
+  arbol.replaceChildren();
+  function fila(texto,numero,u='',p=''){
+    const boton=crear('button',texto,p?'rama':'');
+    boton.append(crear('b',numero));
+    boton.setAttribute('aria-pressed',String(unidad===u && el('programa').value===p));
+    boton.onclick=()=>elegir(u,p);
+    arbol.append(boton);
+  }
+  fila('Todas las guías',guias.length);
+  for(const [tipo,etiqueta] of [['Escuela','Escuelas'],['Departamento','Departamentos'],['Pendiente','Sin clasificar']]){
+    const grupo=visibles.filter(u=>u.tipo===tipo);
+    if (!grupo.length) continue;
+    arbol.append(crear('h4',etiqueta+' · '+grupo.length));
+    for(const u of grupo){
+      fila(u.unidad.replace(/^(Escuela|Departamento) de /,''),u.total,u.unidad);
+      if(unidad===u.unidad) for(const p of u.prefijos)
+        fila(p.prefijo+(p.programa?' · '+p.programa:''),p.total,u.unidad,p.prefijo);
+    }
+  }
+  arbol.scrollTop=scroll;
+  el('alternar').textContent=ocultas?'Mostrar todas':'Ocultar unidades vacías';
+  el('alternar').setAttribute('aria-pressed',String(ocultas));
+  pintar();
+}
+function pintar(){
+  const q=normal(el('buscar').value), u=el('unidad').value,p=el('programa').value,a=el('anio').value;
+  const lista=guias.filter(g=>(!u||u===g.unidad)&&(!p||p===g.prefijo)&&(!a||a===anio(g))&&
+    (!q||normal(g.codigo).includes(q)||normal(nombre(g)).includes(q)));
+  const orden=el('orden').value;
+  if(orden!=='fecha'){
+    const campo=g=>orden==='codigo'?g.codigo:nombre(g);
+    lista.sort((a,b)=>campo(a).localeCompare(campo(b),'es',{numeric:true}));
+  }
+  el('total').textContent=guias.length+' '+(guias.length===1?'guía finalizada':'guías finalizadas');
+  el('cuenta').textContent='Resultados · '+lista.length+' de '+guias.length;
+  const destino=el('listaGuias');
+  destino.replaceChildren();
+  if(!lista.length) destino.append(crear('p',guias.length?'No hay coincidencias. Prueba con otros filtros.':'Aún no hay guías finalizadas en este navegador.','sin-guias'));
+  for(const g of lista){
+    const ficha=crear('article','','guia-card');
+    ficha.append(crear('span',g.codigo||'Sin código','estado'),crear('h3',nombre(g)),
+      crear('p',g.unidad+(g.programa?' · '+g.programa:'')),
+      crear('p','Finalizada · '+formatearFecha(g.fechaFinalizacion)));
+    if(g.fechaUltimaModificacion) ficha.append(crear('p','Modificada · '+formatearFecha(g.fechaUltimaModificacion)));
+    const acciones=crear('div','','acciones');
+    function boton(t,fn,c=''){const b=crear('button',t,c);b.onclick=fn;acciones.append(b);}
+    boton('Abrir guía',()=>abrirGuiaFinalizada(g.id),'primario');
+    const link=crear('a','Ver y descargar Word');link.href=ruta(g);acciones.append(link);
+    boton('Editar evaluación',()=>editar(g));
+    boton('Eliminar',()=>{
+      seleccion=g;
+      el('destino').textContent=[g.codigo,nombre(g),formatearFecha(g.fechaFinalizacion)].join(' · ');
+      el('descarga').href=ruta(g);
+      el('confirmado').checked=false;el('eliminar').disabled=true;
+      el('retiro').showModal();
+    },'peligro');
+    ficha.append(acciones);destino.append(ficha);
+  }
+}
+async function cargar(){
+  guias=(await GuiaStorage.listarFinalizadas()).map(g=>({...g,...CatalogoAcademico.clasificarGuia(g)}));
+  resumen=CatalogoAcademico.resumir(guias);
+  filtros(); el('explorador').hidden=false;
+}
+const misma=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const editando=(r,g)=>r?.origen==='edicionGuiaFinalizada' && r.idGuiaFinalizada===g.id;
+// Revalidar la guía y el trabajo en curso dentro de la transacción, tras la confirmación.
+async function cambiar(g, borrar, previo){
+  let causa;
+  try {
+    await GuiaDB.transaccion(['guiasFinalizadas','guiasEnProceso','respaldos','configuracion'],'readwrite',tx=>{
+      const historial=tx.objectStore('guiasFinalizadas'), trabajo=tx.objectStore('guiasEnProceso');
+      const original=historial.get(g.id), activo=trabajo.get('respaldoGuiaDocente');
+      const pendiente=tx.objectStore('respaldos').get('recuperacionSincronizacionEvaluativa');
+      pendiente.onsuccess=()=>{
+        try{
+          const actual=original.result;
+          if(!actual || !misma({...actual,...CatalogoAcademico.clasificarGuia(actual)},g))
+            throw new Error('La guía cambió en otra pestaña. Actualiza el listado.');
+          if(borrar){
+            if(editando(activo.result,g)) throw new Error('Esta guía se está editando. Guarda las modificaciones antes de eliminarla.');
+            historial.delete(g.id);return;
+          }
+          if(pendiente.result) throw new Error('Resuelve la sincronización pendiente en Evaluación antes de editar otra guía.');
+          if(!misma(activo.result,previo)) throw new Error('El trabajo en curso cambió. Vuelve a intentarlo.');
+          if(editando(previo,g)) return;
+          const datos=structuredClone(actual.datosGuia);
+          const registro=GuiaStorage.registroActivo({datosGuia:datos,semanaActual:1,
+            etapaActual:'vistaFinalCronograma',origen:'edicionGuiaFinalizada',idGuiaFinalizada:g.id,
+            revisionHistorica:actual.fechaActualizacion,fechaFinalizacion:actual.fechaFinalizacion});
+          trabajo.put(registro);
+          tx.objectStore('configuracion').delete('volverCronogramaCompleto');
+        }catch(e){causa=e;tx.abort();}
+      };
+    });
+  }catch(e){throw causa||e;}
+}
+async function editar(g){
+  if(enCurso)return;
+  enCurso=true;
+  try {
+    const activo=await GuiaStorage.obtenerActivo();
+    if(activo?.datosGuia&&!editando(activo,g)&&!confirm('Abrir '+g.codigo+' para editar sustituirá el respaldo de trabajo actual. Los cambios sin finalizar pueden perderse. ¿Continuar?')) return;
+    await cambiar(g,false,activo);
+    location.assign('evaluacion.html');
+  }catch(e){alert('No se pudo abrir la edición. '+e.message);}
+  finally{enCurso=false;}
+}
+el('cancelar').onclick=()=>el('retiro').close();
+el('confirmado').onchange=()=>el('eliminar').disabled=!el('confirmado').checked;
+el('eliminar').onclick=async()=>{
+  if(enCurso||!seleccion||!el('confirmado').checked)return;
+  enCurso=true;el('retiro').close();
+  try{await cambiar(seleccion,true);await cargar();}
+  catch(e){alert(e.message);}
+  finally{enCurso=false;seleccion=null;}
+};
+el('alternar').onclick=()=>{ocultas=!ocultas;filtros();};
+el('unidad').onchange=()=>filtros('');
+el('programa').onchange=()=>filtros();
+el('buscar').oninput=pintar;
+el('anio').onchange=el('orden').onchange=pintar;
+el('limpiar').onclick=()=>{
+  for(const id of ['buscar','unidad','programa','anio'])el(id).value='';
+  el('orden').value='fecha';ocultas=false;filtros('');
+};
+async function iniciar(){
+  try{
+    await GuiaDB.abrir();
+    try{await GuiaMigracion.migrar();}
+    catch(e){el('aviso').textContent='Solo se muestran datos de V2. '+e.message;}
+    await cargar();
+  }catch(e){el('aviso').textContent='No se pudo abrir el historial. '+e.message;}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+window.addEventListener('focus',()=>{if(!enCurso&&!el('explorador').hidden&&!el('retiro').open)cargar().catch(e=>el('aviso').textContent=e.message);});
+iniciar();
+    function formatearFecha(fecha){
+
+      if(!fecha){
+        return "Fecha no disponible";
+      }
+
+
+      const fechaObjeto =
+        new Date(fecha);
+
+
+      if(
+        Number.isNaN(
+          fechaObjeto.getTime()
+        )
+      ){
+        return "Fecha no disponible";
+      }
+
+
+      return fechaObjeto
+        .toLocaleString(
+          "es-DO",
+          {
+            dateStyle:
+              "long",
+
+            timeStyle:
+              "short"
+          }
+        );
+
+    }
+
+function abrirGuiaFinalizada(idGuia){
+
+
+
+
+  const guiaSeleccionada =
+    guias.find(
+      guia =>
+        guia?.id === idGuia
+    );
+
+
+  if(
+    !guiaSeleccionada ||
+    !guiaSeleccionada.datosGuia
+  ){
+
+    alert(
+      "No fue posible localizar la Guía Docente seleccionada."
+    );
+
+    return;
+
+  }
+
+
+  const datos =
+    guiaSeleccionada.datosGuia;
+
+
+  const asignatura =
+    datos
+      ?.instrumentosEvaluacion
+      ?.fuente
+      ?.asignatura;
+
+
+  const nombreAsignatura =
+    asignatura?.nombre ||
+    datos
+      ?.configuracion
+      ?.nombreAsignatura ||
+    "Guía Docente";
+
+
+  const codigoAsignatura =
+    asignatura?.codigo ||
+    datos
+      ?.configuracion
+      ?.codigoAsignatura ||
+    "No disponible";
+
+
+  const cronograma =
+  Array.isArray(
+    datos
+      ?.instrumentosEvaluacion
+      ?.fuente
+      ?.cronograma
+  )
+    ? datos
+        .instrumentosEvaluacion
+        .fuente
+        .cronograma
+    : [];
+
+
+  const rubros =
+  datos
+    ?.instrumentosEvaluacion
+    ?.fuente
+    ?.sistemaEvaluacion
+    ?.rubrosAceptados ||
+  [];
+
+
+  const instrumentos =
+    datos
+      ?.instrumentosEvaluacion
+      ?.elaborados ||
+    [];
+
+  const semanasOrdenadas =
+  [...cronograma].sort(
+    (a, b) =>
+      Number(a?.semana || 0) -
+      Number(b?.semana || 0)
+  );
+
+
+const escaparHTML =
+  valor =>
+    String(valor ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+
+
+const construirLista =
+  elementos => {
+
+    if(
+      !Array.isArray(elementos) ||
+      elementos.length === 0
+    ){
+      return `
+        <p style="color:#6b7280;">
+          No registrado.
+        </p>
+      `;
+    }
+
+    return `
+      <ul
+        style="
+          margin: 8px 0 0 20px;
+          padding: 0;
+          line-height: 1.6;
+        "
+      >
+        ${elementos
+          .map(
+            elemento => `
+              <li>
+                ${escaparHTML(elemento)}
+              </li>
+            `
+          )
+          .join("")}
+      </ul>
+    `;
+  };
+
+
+const cronogramaHTML =
+  semanasOrdenadas
+    .map(
+      datosSemana => {
+
+        const clases =
+          Array.isArray(
+            datosSemana
+              ?.propuesta
+              ?.clases
+          )
+            ? datosSemana
+                .propuesta
+                .clases
+            : [];
+
+        const clasesHTML =
+          clases
+            .map(
+              clase => {
+
+                const metodologias =
+                  Array.isArray(
+                    clase
+                      ?.metodologiasActividades
+                  )
+                    ? clase
+                        .metodologiasActividades
+                    : [];
+
+                const diagnostico =
+  clase?.evaluacionDiagnostica;
+
+const diagnosticoHTML =
+  diagnostico
+    ? `
+      <div
+        style="
+          margin-bottom: 18px;
+          padding: 16px;
+          border: 1px solid #006b54;
+          border-radius: 8px;
+          background: #e9f4f1;
+        "
+      >
+        <p>
+          <strong>
+            Prueba Diagnóstica
+          </strong><br>
+          Tipo: D · Valor: 0 · Instrumento: Prueba objetiva
+        </p>
+
+        <p>
+          <strong>Metodología:</strong><br>
+          ${escaparHTML(
+            diagnostico?.metodologia
+          )}
+        </p>
+
+        <p>
+          <strong>Mediación docente:</strong><br>
+          ${escaparHTML(
+            diagnostico?.mediacionDocente
+          )}
+        </p>
+
+        <p>
+          <strong>Actividad diagnóstica:</strong><br>
+          ${escaparHTML(
+            diagnostico?.actividadDiagnostica
+          )}
+        </p>
+      </div>
+    `
+    : "";
+
+                const metodologiasHTML =
+                  metodologias
+                    .map(
+                      (item, indice) => `
+                        <div
+                          style="
+                            margin-bottom: 16px;
+                          "
+                        >
+                          <p>
+                            <strong>
+                              Metodología ${indice + 1}:
+                            </strong>
+                            ${escaparHTML(
+                              item?.metodologia
+                            )}
+                          </p>
+
+                          <p>
+                            <strong>
+                              Mediación docente:
+                            </strong>
+                            ${escaparHTML(
+                              item
+                                ?.explicacionMetodologia
+                            )}
+                          </p>
+
+                          <p>
+                            <strong>
+                              Actividad formativa:
+                            </strong>
+                            ${escaparHTML(
+                              item
+                                ?.actividadFormativa
+                            )}
+                          </p>
+                        </div>
+                      `
+                    )
+                    .join("");
+
+                return `
+
+                  <div
+                    style="
+                      border: 1px solid #e1e7e5;
+                      border-radius: 10px;
+                      padding: 20px;
+                      margin-top: 16px;
+                      background: #ffffff;
+                    "
+                  >
+
+                    <h4
+                      style="
+                        color: #004c3f;
+                        margin: 0 0 14px;
+                      "
+                    >
+                      Clase ${escaparHTML(
+                        clase?.clase
+                      )}
+                    </h4>
+
+                    <p>
+                      <strong>
+                        Contenido:
+                      </strong>
+                      ${escaparHTML(
+                        clase?.contenido
+                      )}
+                    </p>
+
+                    <div
+                      style="
+                        margin-top: 18px;
+                      "
+                    >
+                      <strong>
+                        Metodologías y actividades
+                      </strong>
+
+                      ${
+                         diagnosticoHTML +
+                            (
+                               metodologiasHTML ||
+                                (
+                                  diagnosticoHTML
+                                    ? ""
+                                    : `
+                                      <p style="color:#6b7280;">
+                                         No registradas.
+                                      </p>
+                                    `
+                                 )
+                               )
+                          }
+                    </div>
+
+                    <div
+                      style="
+                        margin-top: 18px;
+                      "
+                    >
+                      <strong>
+                        Recursos materiales
+                      </strong>
+
+                      ${construirLista(
+                        clase?.recursosMateriales
+                      )}
+                    </div>
+
+                    <div
+                      style="
+                        margin-top: 18px;
+                      "
+                    >
+                      <strong>
+                        Recursos virtuales
+                      </strong>
+
+                      ${construirLista(
+                        clase?.recursosVirtuales
+                      )}
+                    </div>
+
+                    <div
+                      style="
+                        margin-top: 18px;
+                      "
+                    >
+                      <strong>
+                        Bibliografía
+                      </strong>
+
+                      ${construirLista(
+                        clase?.bibliografia
+                      )}
+                    </div>
+
+                  </div>
+
+                `;
+              }
+            )
+            .join("");
+
+        return `
+
+          <section
+            style="
+              margin-top: 22px;
+              padding: 22px;
+              border-radius: 12px;
+              background: #f8fbfa;
+              border: 1px solid #dce8e4;
+            "
+          >
+
+            <h3
+              style="
+                margin: 0;
+                color: #006b54;
+              "
+            >
+              Semana ${escaparHTML(
+                datosSemana?.semana
+              )}
+            </h3>
+
+            ${
+              clasesHTML ||
+              `
+                <p
+                  style="
+                    margin-top: 14px;
+                    color: #6b7280;
+                  "
+                >
+                  No hay clases registradas
+                  para esta semana.
+                </p>
+              `
+            }
+
+          </section>
+
+        `;
+      }
+    )
+    .join("");
+
+  const sistemaEvaluacionHTML =
+  rubros
+    .map(
+      rubro => {
+
+        const actividades =
+          Array.isArray(
+            rubro?.actividades
+          )
+            ? rubro.actividades
+            : [];
+
+        const filasActividades =
+          actividades
+            .map(
+              actividad => {
+
+                const rea =
+                  Array.isArray(
+                    actividad?.codigosREA
+                  )
+                    ? actividad
+                        .codigosREA
+                        .join(", ")
+                    : "";
+
+                const instrumentosActividad =
+                  Array.isArray(
+                    actividad?.instrumentos
+                  )
+                    ? actividad
+                        .instrumentos
+                        .join(", ")
+                    : "";
+
+                return `
+                  <tr>
+                    <td>
+                      ${escaparHTML(
+                        actividad?.semana
+                      )}
+                    </td>
+
+                    <td>
+                      ${escaparHTML(
+                        actividad?.tecnica
+                      )}
+                    </td>
+
+                    <td>
+                      ${escaparHTML(rea)}
+                    </td>
+
+                    <td>
+                      ${escaparHTML(
+                        actividad?.tipo
+                      )}
+                    </td>
+
+                    <td>
+                      ${escaparHTML(
+                        instrumentosActividad
+                      )}
+                    </td>
+
+                    <td
+                      style="
+                        text-align:center;
+                        font-weight:700;
+                      "
+                    >
+                      ${escaparHTML(
+                        actividad?.valor
+                      )}
+                    </td>
+                  </tr>
+                `;
+              }
+            )
+            .join("");
+
+        return `
+
+          ${filasActividades}
+
+          <tr
+            style="
+              background:#e9f4f1;
+              font-weight:700;
+            "
+          >
+            <td colspan="5">
+              ${escaparHTML(
+                rubro?.rubro
+              )}
+            </td>
+
+            <td
+              style="
+                text-align:center;
+              "
+            >
+              ${escaparHTML(
+                rubro?.pesoTotal
+              )}
+            </td>
+          </tr>
+
+        `;
+      }
+    )
+    .join("");
+
+
+const totalSistemaEvaluacion =
+  rubros.reduce(
+    (total, rubro) =>
+      total +
+      Number(
+        rubro?.pesoTotal || 0
+      ),
+    0
+  );
+
+const instrumentosOrdenados = [];
+
+
+rubros.forEach(
+  rubro => {
+
+    const actividades =
+      Array.isArray(
+        rubro?.actividades
+      )
+        ? rubro.actividades
+        : [];
+
+
+    actividades.forEach(
+      (
+        actividad,
+        indiceActividad
+      ) => {
+
+        const instrumentosActividad =
+          Array.isArray(
+            actividad?.instrumentos
+          )
+            ? actividad.instrumentos
+            : [];
+
+
+        instrumentosActividad.forEach(
+          (
+            nombreInstrumento,
+            indiceInstrumento
+          ) => {
+
+            const elaborado =
+              instrumentos.find(
+                item =>
+
+                  item?.rubro ===
+                    rubro?.rubro &&
+
+                  Number(
+                    item?.indiceActividad
+                  ) ===
+                    Number(
+                      indiceActividad
+                    ) &&
+
+                  Number(
+                    item?.indiceInstrumento
+                  ) ===
+                    Number(
+                      indiceInstrumento
+                    )
+              );
+
+
+            if(elaborado){
+
+              instrumentosOrdenados.push({
+                ...elaborado,
+
+                nombreSistema:
+                  nombreInstrumento,
+
+                rubroSistema:
+                  rubro?.rubro || "",
+
+                semanaSistema:
+                  actividad?.semana ?? ""
+              });
+
+            }
+
+          }
+        );
+
+      }
+    );
+
+  }
+);
+
+
+console.log(
+  "Instrumentos finalizados en orden:",
+  instrumentosOrdenados.length,
+  instrumentosOrdenados
+);
+ 
+  const detalle =
+    document.getElementById(
+      "detalleGuia"
+    );
+
+
+  const lista =
+    document.getElementById(
+      "listaGuias"
+    );
+
+
+  lista.style.display =
+    "none";
+
+
+  detalle.style.display =
+    "block";
+
+
+  el('explorador').hidden=true;
+  detalle.innerHTML = `
+
+    <article class="guia-card">
+
+      <button
+        type="button"
+        id="btnVolverListado"
+        style="
+          background: transparent;
+          color: #006b54;
+          border: none;
+          padding: 0;
+          margin-bottom: 24px;
+          font-weight: 700;
+          cursor: pointer;
+        "
+      >
+        ← Volver a Mis guías
+      </button>
+
+
+      <h2
+        style="
+          color: #004c3f;
+          margin-bottom: 12px;
+        "
+      >
+        ${escaparHTML(nombreAsignatura)}
+      </h2>
+
+
+      <p>
+        <strong>Código:</strong>
+        ${escaparHTML(codigoAsignatura)}
+      </p>
+
+
+      <p>
+        <strong>Finalizada:</strong>
+        ${formatearFecha(
+          guiaSeleccionada.fechaFinalizacion
+        )}
+      </p>
+
+
+      <hr
+        style="
+          margin: 24px 0;
+          border: 0;
+          border-top: 1px solid #e1e7e5;
+        "
+      >
+
+
+      <h3>
+        Resumen de la Guía Docente
+      </h3>
+
+
+      <p>
+        <strong>Semanas del cronograma:</strong>
+        ${cronograma.length}
+      </p>
+
+
+      <p>
+        <strong>Rubros de evaluación:</strong>
+        ${rubros.length}
+      </p>
+
+<p>
+  <strong>Instrumentos elaborados:</strong>
+  ${instrumentos.length}
+</p>
+
+<hr
+  style="
+    margin: 32px 0;
+    border: 0;
+    border-top: 1px solid #e1e7e5;
+  "
+>
+
+<h2
+  style="
+    color: #004c3f;
+    margin-bottom: 18px;
+  "
+>
+  Cronograma de la asignatura
+</h2>
+
+${cronogramaHTML}
+
+<hr
+  style="
+    margin: 40px 0;
+    border: 0;
+    border-top: 1px solid #d8e3e0;
+  "
+>
+
+<h2
+  style="
+    color:#004c3f;
+    margin-bottom:18px;
+  "
+>
+  Sistema de Evaluación
+</h2>
+
+<div
+  style="
+    overflow-x:auto;
+  "
+>
+
+  <table
+    style="
+      width:100%;
+      border-collapse:collapse;
+      min-width:850px;
+    "
+  >
+
+    <thead>
+
+      <tr
+        style="
+          background:#006b54;
+          color:#ffffff;
+        "
+      >
+
+        <th
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+          "
+        >
+          Semana
+        </th>
+
+        <th
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+          "
+        >
+          Técnica
+        </th>
+
+        <th
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+          "
+        >
+          REA(s)
+        </th>
+
+        <th
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+          "
+        >
+          Tipo (D, F, S)
+        </th>
+
+        <th
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+          "
+        >
+          Instrumento(s)
+        </th>
+
+        <th
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+          "
+        >
+          Valor
+        </th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      ${sistemaEvaluacionHTML}
+
+      <tr
+        style="
+          font-weight:700;
+          background:#f5f7f7;
+        "
+      >
+
+        <td
+          colspan="5"
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+            text-align:right;
+          "
+        >
+          Total:
+        </td>
+
+        <td
+          style="
+            padding:12px;
+            border:1px solid #dce5e2;
+            text-align:center;
+          "
+        >
+          ${totalSistemaEvaluacion}
+        </td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+
+</div>
+
+<hr
+  style="
+    margin:32px 0;
+    border:none;
+    border-top:1px solid #d9e3df;
+  "
+>
+
+<section
+  style="
+    text-align:center;
+    padding:10px 0 20px;
+  "
+>
+
+  <h3>
+    Instrumentos de Evaluación
+  </h3>
+
+  <p>
+    Esta guía contiene
+    <strong>
+      ${instrumentosOrdenados.length}
+    </strong>
+    instrumento(s) de evaluación elaborado(s).
+  </p>
+
+  <button
+  type="button"
+  id="editarDetalle"
+  style="
+    display:inline-block;
+    margin-top:12px;
+    margin-right:10px;
+    padding:10px 18px;
+    background:#006b54;
+    color:#ffffff;
+    border:none;
+    border-radius:8px;
+    font-weight:700;
+    cursor:pointer;
+  "
+>
+  Modificar sistema de evaluación
+</button>
+
+  
+<a
+  href="revision.html?guia=${encodeURIComponent(idGuia)}"
+  class="boton"
+  style="
+    display:inline-block;
+    background:#006b50;
+    color:white;
+    padding:12px 20px;
+    border-radius:8px;
+    text-decoration:none;
+    font-weight:700;
+    margin-top:12px;
+  "
+>
+  Ver y descargar guía finalizada →
+</a>
+
+
+</section>
+
+</article>
+      
+
+  `;
+
+
+  el('editarDetalle').onclick=()=>editar(guiaSeleccionada);
+  detalle.scrollIntoView();
+  document
+    .getElementById(
+      "btnVolverListado" 
+    )
+    .addEventListener(
+      "click",
+      function(){
+
+        el('explorador').hidden=false;
+        el('explorador').scrollIntoView();
+        cargar().catch(e=>el('aviso').textContent=e.message);
+        detalle.style.display =
+          "none";
+
+        detalle.innerHTML =
+          "";
+
+        lista.style.display =
+          "grid";
+
+      }
+    );
+
+}
+
+    
+</script></body></html>
