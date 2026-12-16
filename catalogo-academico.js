@@ -20,6 +20,7 @@
       TGT:'Técnico Superior en Guianza Turística'
     },
     'Derecho': {DER:'Derecho'},
+    'Educación': {EDU:'Educación'},
     'Ingeniería Agronómica': {AGR:'Ingeniería Agronómica'},
     'Ingeniería Civil': {ING:'Ingeniería Civil'},
     'Ingeniería Geomática': {IGE:'Ingeniería Geomática', IAG:'Agrimensura'},
